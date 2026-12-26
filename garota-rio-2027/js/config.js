@@ -2,19 +2,17 @@
    CONFIGURAÇÕES GERAIS
    ===================================================================== */
 export const CONFIG = {
-  /* Endereço da API de votação (backend).
-     Enquanto for null, nenhum voto vai para um servidor.
-     Quando o backend existir, coloque aqui a URL, por exemplo:
-     API_BASE_URL: "https://SEU-PROJETO.supabase.co/functions/v1"           */
-  API_BASE_URL: null,
+  /* URL do projeto Supabase */
+  SUPABASE_URL: "https://ossvndxugckfcosyedpr.supabase.co",
 
-  /* MODO DE TESTE (protótipo)
-     true  → sem backend, o voto fica salvo SÓ neste navegador, para testar
-             o fluxo completo (nome → voto → bloqueio). Aparece um aviso no
-             site dizendo que é teste. Esses votos NÃO são contados.
-     false → sem backend, o site avisa que a votação ainda não está aberta.
-     Quando API_BASE_URL estiver preenchida, este modo é ignorado.          */
-  MODO_TESTE: true,
+  /* Chave pública (Publishable) do Supabase - segura para o navegador */
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_He1Zr8WqwQO845axZxK9vw_3BLvzN0B",
+
+  /* Mantido por compatibilidade com o restante do código */
+  API_BASE_URL: "https://ossvnduxgkfcosyedpr.supabase.co",
+
+  /* MODO DE TESTE (desativado quando o Supabase está configurado) */
+  MODO_TESTE: false,
 
   /* Tempo máximo de espera pela resposta do servidor (ms) */
   TEMPO_LIMITE_MS: 10000,
