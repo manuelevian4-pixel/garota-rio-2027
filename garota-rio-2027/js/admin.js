@@ -8,8 +8,14 @@ import {
   atualizarConfiguracao,
   VotoRecusadoError,
 } from "./services/api.js";
+import { candidatas } from "./data/candidatas.js";
 
 const STORAGE_TOKEN_KEY = "garota_rio_2027_admin_token";
+const FOTO_PADRAO = "assets/img/logo-garota-rio.png";
+
+const CANDIDATAS_POR_ID = new Map(
+  candidatas.map((c) => [String(c.id).trim().toLowerCase(), c])
+);
 
 const elEstadoTexto = document.getElementById("estado-texto");
 const elLoginBox = document.getElementById("login-box");
@@ -31,6 +37,39 @@ const elLista = document.getElementById("lista");
 let tokenAtual = sessionStorage.getItem(STORAGE_TOKEN_KEY) || null;
 let estadoAtual = { votacaoAberta: true, resultadoRevelado: false };
 let timerAtualizacao = null;
+
+function escapeHtml(valor) {
+  return String(valor ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function obterInfoCandidata(item) {
+  const idBruto = item?.candidataId ?? item?.candidata_id ?? item?.id ?? "";
+  const chave = String(idBruto).trim().toLowerCase();
+  const local = CANDIDATAS_POR_ID.get(chave);
+
+  const nome =
+    item?.nome ||
+    item?.candidata_nome ||
+    local?.nome ||
+    (idBruto || "—");
+
+  const foto =
+    item?.fotoprincipal ||
+    item?.foto ||
+    local?.fotoprincipal ||
+    FOTO_PADRAO;
+
+  return {
+    id: idBruto,
+    nome: String(nome),
+    foto: String(foto),
+  };
+}
 
 function definirEstado(texto) {
   if (elEstadoTexto) elEstadoTexto.textContent = texto;
@@ -57,13 +96,54 @@ function limparPainel() {
 }
 
 function renderizarRanking(ranking = []) {
-  const ordenados = [...ranking].sort((a, b) => (b.votos || 0) - (a.votos || 0));
+  const votosPorId = new Map(
+    ranking.map((item) => {
+      const id = String(item?.candidataId ?? item?.candidata_id ?? item?.id ?? "")
+        .trim()
+        .toLowerCase();
+      return [id, Number(item?.votos ?? item?.total ?? 0) || 0];
+    })
+  );
+
+  // Garante que todas as candidatas de candidatas.js apareçam, mesmo com 0 votos
+  const combinados = candidatas.map((c) => {
+    const chave = String(c.id).trim().toLowerCase();
+    return {
+      candidataId: c.id,
+      nome: c.nome,
+      fotoprincipal: c.fotoprincipal || FOTO_PADRAO,
+      votos: votosPorId.get(chave) ?? 0,
+    };
+  });
+
+  // Inclui algum ID extra que venha do banco e não esteja no arquivo local
+  for (const item of ranking) {
+    const idBruto = item?.candidataId ?? item?.candidata_id ?? item?.id ?? "";
+    const chave = String(idBruto).trim().toLowerCase();
+    if (!chave || CANDIDATAS_POR_ID.has(chave)) continue;
+    combinados.push({
+      candidataId: idBruto,
+      nome: item?.nome || idBruto,
+      fotoprincipal: FOTO_PADRAO,
+      votos: Number(item?.votos ?? item?.total ?? 0) || 0,
+    });
+  }
+
+  const ordenados = combinados.sort((a, b) => b.votos - a.votos || a.nome.localeCompare(b.nome, "pt-BR"));
   const top3 = [ordenados[0], ordenados[1], ordenados[2]];
 
   const montarLugar = (pos, item) => {
-    const nome = item ? item.candidataId : "—";
-    const votos = item ? `${item.votos ?? 0} votos` : "";
-    return `<span class="podio__pos">${pos}º</span><span class="podio__nome">${nome}</span><span class="podio__votos">${votos}</span>`;
+    if (!item) {
+      return `<span class="podio__pos">${pos}º</span><span class="podio__nome">—</span><span class="podio__votos"></span>`;
+    }
+    const info = obterInfoCandidata(item);
+    const votosTexto = `${item.votos} ${item.votos === 1 ? "voto" : "votos"}`;
+    return `
+      <span class="podio__pos">${pos}º</span>
+      <img class="podio__foto" src="${escapeHtml(info.foto)}" alt="${escapeHtml(info.nome)}" loading="lazy" onerror="this.onerror=null;this.src='${FOTO_PADRAO}';">
+      <span class="podio__nome">${escapeHtml(info.nome)}</span>
+      <span class="podio__votos">${escapeHtml(votosTexto)}</span>
+    `;
   };
 
   if (elPodio) {
@@ -76,10 +156,20 @@ function renderizarRanking(ranking = []) {
 
   if (elLista) {
     elLista.innerHTML = ordenados
-      .map(
-        (item, idx) =>
-          `<li><span>${idx + 1}. ${item.candidataId}</span><strong>${item.votos ?? 0} votos</strong></li>`
-      )
+      .map((item, idx) => {
+        const info = obterInfoCandidata(item);
+        const votosTexto = `${item.votos} ${item.votos === 1 ? "voto" : "votos"}`;
+        return `
+          <li class="adm-lista__item">
+            <span class="adm-lista__info">
+              <strong class="adm-lista__pos">${idx + 1}.</strong>
+              <img class="adm-lista__foto" src="${escapeHtml(info.foto)}" alt="${escapeHtml(info.nome)}" loading="lazy" onerror="this.onerror=null;this.src='${FOTO_PADRAO}';">
+              <span class="adm-lista__nome">${escapeHtml(info.nome)}</span>
+            </span>
+            <strong class="adm-lista__votos">${escapeHtml(votosTexto)}</strong>
+          </li>
+        `;
+      })
       .join("");
   }
 }
