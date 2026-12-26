@@ -1,41 +1,217 @@
 /* =====================================================================
-   PAINEL ADMINISTRATIVO
-   Mostra o ranking real SOMENTE com backend ativo. Sem backend, explica
-   o que falta e não exibe nenhum número (nada é inventado).
+   PAINEL ADMINISTRATIVO — GAROTA RIO 2027
    ===================================================================== */
-import { candidatas } from "./data/candidatas.js";
-import { obterResultados, temBackend } from "./services/api.js";
-import { esc } from "./utils.js";
+import {
+  temBackend,
+  loginAdmin,
+  obterResultados,
+  atualizarConfiguracao,
+  VotoRecusadoError,
+} from "./services/api.js";
 
-const estado = document.getElementById("estado-texto");
-const lista = document.getElementById("lista");
-const nomeDe = (id) => candidatas.find((c) => c.id === id)?.nome || id;
+const STORAGE_TOKEN_KEY = "garota_rio_2027_admin_token";
 
-function listar(ranking) {
-  lista.innerHTML = ranking.map((r, i) =>
-    `<li><span class="pos">${i + 1}º</span><span>${esc(nomeDe(r.candidataId))}</span><span class="vz">${r.votos ?? "—"} votos</span></li>`
-  ).join("");
+const elEstadoTexto = document.getElementById("estado-texto");
+const elLoginBox = document.getElementById("login-box");
+const elFormLogin = document.getElementById("form-login-admin");
+const elEmail = document.getElementById("admin-email");
+const elSenha = document.getElementById("admin-senha");
+const elBtnLogin = document.getElementById("btn-login-admin");
+const elLoginErro = document.getElementById("login-erro");
+
+const elControlesBox = document.getElementById("controles-box");
+const elBtnAlternarVotacao = document.getElementById("btn-alternar-votacao");
+const elBtnAlternarResultado = document.getElementById("btn-alternar-resultado");
+const elBtnAtualizar = document.getElementById("btn-atualizar-ranking");
+const elBtnSair = document.getElementById("btn-sair-admin");
+
+const elPodio = document.getElementById("podio");
+const elLista = document.getElementById("lista");
+
+let tokenAtual = sessionStorage.getItem(STORAGE_TOKEN_KEY) || null;
+let estadoAtual = { votacaoAberta: true, resultadoRevelado: false };
+let timerAtualizacao = null;
+
+function definirEstado(texto) {
+  if (elEstadoTexto) elEstadoTexto.textContent = texto;
 }
 
-if (!temBackend()) {
-  estado.textContent = "O servidor de votação (backend) ainda não está ativo. O ranking e o login do administrador vão funcionar quando ele for configurado. Nenhum resultado é exibido até lá.";
-  lista.innerHTML = candidatas.map((c) => `<li><span class="pos">·</span><span>${esc(c.nome)}</span><span class="vz">aguardando</span></li>`).join("");
-} else {
-  // Login do administrador: será feito pelo backend (ex.: Supabase Auth).
-  const token = sessionStorage.getItem("gr2027_admin_token");
-  if (!token) {
-    estado.textContent = "Faça login como administrador para ver os resultados. (Tela de login a ser criada junto com o backend.)";
-  } else {
-    obterResultados(token).then((dados) => {
-      const r = [...dados.ranking].sort((a, b) => b.votos - a.votos);
-      estado.textContent = `${dados.votacaoAberta ? "Votação aberta" : "Votação encerrada"} · ${dados.total} votos no total.`;
-      [1, 2, 3].forEach((pos) => {
-        const el = document.querySelector(`.podio__lugar--${pos}`);
-        const item = r[pos - 1];
-        el.querySelector(".podio__nome").textContent = item ? nomeDe(item.candidataId) : "—";
-        el.querySelector(".podio__votos").textContent = item ? `${item.votos} votos` : "";
-      });
-      listar(r);
-    }).catch((e) => { estado.textContent = e.message; });
+function mostrarErroLogin(msg) {
+  if (elLoginErro) elLoginErro.textContent = msg || "";
+}
+
+function alternarInterfaceAutenticada(autenticado) {
+  if (elLoginBox) elLoginBox.hidden = autenticado;
+  if (elControlesBox) elControlesBox.hidden = !autenticado;
+}
+
+function limparPainel() {
+  if (elPodio) {
+    elPodio.innerHTML = `
+      <li class="podio__lugar podio__lugar--2"><span class="podio__pos">2º</span><span class="podio__nome">—</span><span class="podio__votos"></span></li>
+      <li class="podio__lugar podio__lugar--1"><span class="podio__pos">1º</span><span class="podio__nome">—</span><span class="podio__votos"></span></li>
+      <li class="podio__lugar podio__lugar--3"><span class="podio__pos">3º</span><span class="podio__nome">—</span><span class="podio__votos"></span></li>
+    `;
+  }
+  if (elLista) elLista.innerHTML = "";
+}
+
+function renderizarRanking(ranking = []) {
+  const ordenados = [...ranking].sort((a, b) => (b.votos || 0) - (a.votos || 0));
+  const top3 = [ordenados[0], ordenados[1], ordenados[2]];
+
+  const montarLugar = (pos, item) => {
+    const nome = item ? item.candidataId : "—";
+    const votos = item ? `${item.votos ?? 0} votos` : "";
+    return `<span class="podio__pos">${pos}º</span><span class="podio__nome">${nome}</span><span class="podio__votos">${votos}</span>`;
+  };
+
+  if (elPodio) {
+    elPodio.innerHTML = `
+      <li class="podio__lugar podio__lugar--2">${montarLugar(2, top3[1])}</li>
+      <li class="podio__lugar podio__lugar--1">${montarLugar(1, top3[0])}</li>
+      <li class="podio__lugar podio__lugar--3">${montarLugar(3, top3[2])}</li>
+    `;
+  }
+
+  if (elLista) {
+    elLista.innerHTML = ordenados
+      .map(
+        (item, idx) =>
+          `<li><span>${idx + 1}. ${item.candidataId}</span><strong>${item.votos ?? 0} votos</strong></li>`
+      )
+      .join("");
   }
 }
+
+function atualizarBotoesControle() {
+  if (elBtnAlternarVotacao) {
+    elBtnAlternarVotacao.textContent = estadoAtual.votacaoAberta
+      ? "Encerrar votação"
+      : "Reabrir votação";
+  }
+  if (elBtnAlternarResultado) {
+    elBtnAlternarResultado.textContent = estadoAtual.resultadoRevelado
+      ? "Ocultar resultado ao público"
+      : "Revelar resultado ao público";
+  }
+}
+
+async function carregarPainel() {
+  if (!temBackend()) {
+    alternarInterfaceAutenticada(false);
+    definirEstado("Backend Supabase não configurado.");
+    return;
+  }
+
+  if (!tokenAtual) {
+    alternarInterfaceAutenticada(false);
+    limparPainel();
+    definirEstado("Faça login como administrador para ver os resultados.");
+    return;
+  }
+
+  try {
+    const dados = await obterResultados(tokenAtual);
+    estadoAtual = {
+      votacaoAberta: Boolean(dados.votacaoAberta),
+      resultadoRevelado: Boolean(dados.resultadoRevelado),
+    };
+    alternarInterfaceAutenticada(true);
+    atualizarBotoesControle();
+    definirEstado(
+      `Conectado • Votação ${estadoAtual.votacaoAberta ? "ABERTA" : "ENCERRADA"} • Resultado ${
+        estadoAtual.resultadoRevelado ? "REVELADO" : "OCULTO"
+      } • Total: ${dados.total ?? 0} votos`
+    );
+    renderizarRanking(dados.ranking || []);
+  } catch (erro) {
+    if (erro instanceof VotoRecusadoError && /acesso negado|jwt|unauthorized|401|403/i.test(erro.message)) {
+      tokenAtual = null;
+      sessionStorage.removeItem(STORAGE_TOKEN_KEY);
+      alternarInterfaceAutenticada(false);
+      limparPainel();
+      definirEstado("Sessão expirada ou sem permissão de administrador.");
+      mostrarErroLogin("Este usuário não tem permissão na tabela admins ou a sessão expirou.");
+      return;
+    }
+    definirEstado(`Erro ao carregar resultados: ${erro.message}`);
+  }
+}
+
+elFormLogin?.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  mostrarErroLogin("");
+  const email = elEmail?.value?.trim() || "";
+  const senha = elSenha?.value || "";
+
+  if (!email || !senha) {
+    mostrarErroLogin("Preencha e-mail e senha.");
+    return;
+  }
+
+  if (elBtnLogin) elBtnLogin.disabled = true;
+  definirEstado("Autenticando administrador…");
+
+  try {
+    const token = await loginAdmin(email, senha);
+    tokenAtual = token;
+    sessionStorage.setItem(STORAGE_TOKEN_KEY, token);
+    if (elSenha) elSenha.value = "";
+    await carregarPainel();
+    iniciarAtualizacaoAutomatica();
+  } catch (erro) {
+    mostrarErroLogin(erro.message || "Falha no login.");
+    definirEstado("Faça login como administrador para ver os resultados.");
+  } finally {
+    if (elBtnLogin) elBtnLogin.disabled = false;
+  }
+});
+
+elBtnAlternarVotacao?.addEventListener("click", async () => {
+  if (!tokenAtual) return;
+  try {
+    await atualizarConfiguracao(tokenAtual, { votacao_aberta: !estadoAtual.votacaoAberta });
+    await carregarPainel();
+  } catch (erro) {
+    definirEstado(`Erro ao alterar votação: ${erro.message}`);
+  }
+});
+
+elBtnAlternarResultado?.addEventListener("click", async () => {
+  if (!tokenAtual) return;
+  try {
+    await atualizarConfiguracao(tokenAtual, { resultado_revelado: !estadoAtual.resultadoRevelado });
+    await carregarPainel();
+  } catch (erro) {
+    definirEstado(`Erro ao alterar resultado: ${erro.message}`);
+  }
+});
+
+elBtnAtualizar?.addEventListener("click", carregarPainel);
+
+elBtnSair?.addEventListener("click", () => {
+  tokenAtual = null;
+  sessionStorage.removeItem(STORAGE_TOKEN_KEY);
+  pararAtualizacaoAutomatica();
+  limparPainel();
+  alternarInterfaceAutenticada(false);
+  definirEstado("Sessão encerrada. Faça login para ver os resultados.");
+});
+
+function iniciarAtualizacaoAutomatica() {
+  pararAtualizacaoAutomatica();
+  timerAtualizacao = setInterval(() => {
+    if (tokenAtual) carregarPainel();
+  }, 15000);
+}
+
+function pararAtualizacaoAutomatica() {
+  if (timerAtualizacao) {
+    clearInterval(timerAtualizacao);
+    timerAtualizacao = null;
+  }
+}
+
+carregarPainel();
+if (tokenAtual) iniciarAtualizacaoAutomatica();
