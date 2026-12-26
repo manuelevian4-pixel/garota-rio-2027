@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel administrativo — Garota Rio 2027</title>
+  <link rel="stylesheet" href="css/fontes.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <!-- Área administrativa: NÃO tem link no site público.
+       Os resultados só aparecem com o backend ativo e com login do administrador. -->
+  <header class="adm-topo wrap">
+    <img src="assets/img/logo-garota-rio.png" alt="Garota Rio" width="640" height="466">
+    <div>
+      <p class="sobretitulo">Área restrita</p>
+      <h1>Painel administrativo</h1>
+    </div>
+  </header>
+
+  <main class="wrap adm">
+    <section class="adm-estado" id="estado" aria-live="polite">
+      <h2>Situação do sistema</h2>
+      <p id="estado-texto">Verificando…</p>
+    </section>
+
+    <section aria-labelledby="podio-titulo">
+      <h2 id="podio-titulo" class="adm-sec">Ranking</h2>
+      <ol class="podio" id="podio">
+        <li class="podio__lugar podio__lugar--2"><span class="podio__pos">2º</span><span class="podio__nome">—</span><span class="podio__votos"></span></li>
+        <li class="podio__lugar podio__lugar--1"><span class="podio__pos">1º</span><span class="podio__nome">—</span><span class="podio__votos"></span></li>
+        <li class="podio__lugar podio__lugar--3"><span class="podio__pos">3º</span><span class="podio__nome">—</span><span class="podio__votos"></span></li>
+      </ol>
+      <p class="adm-nota">Os resultados ficam ocultos para o público durante toda a votação. Só aparecem aqui, para a organização.</p>
+    </section>
+
+    <section aria-labelledby="lista-titulo">
+      <h2 id="lista-titulo" class="adm-sec">Todas as candidatas</h2>
+      <ol class="adm-lista" id="lista"></ol>
+    </section>
+  </main>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+/* =====================================================================
+   DESIGN TOKENS — Garota Rio 2027
+   Toda cor, fonte e espaçamento do site vem daqui.
+   Para ajustar a identidade, mude só este arquivo.
+   ===================================================================== */
+:root {
+  /* Azul-marinho (predominante) */
+  --navy-deep: #030c20;
+  --navy: #061634;
+  --navy-2: #0a2250;
+  --blue: #1b4f9c;     /* luzes e degradês */
+  --blue-glow: #2f7fe0;
+
+  /* Dourado (destaques) */
+  --gold: #d4a64a;
+  --gold-light: #f6dc95;
+  --gold-dark: #9c7324;
+  --gold-grad: linear-gradient(135deg, #f6dc95 0%, #d4a64a 45%, #9c7324 70%, #f0d084 100%);
+
+  --ink: #f4f1ea;          /* texto principal */
+  --ink-soft: #b8c3d9;     /* texto secundário */
+  --line: rgba(212, 166, 74, .45);
+
+  --font-title: "Cinzel", "Trajan Pro", Georgia, serif;
+  --font-text: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius: 18px;
+  --wrap: 1240px;
+  --header-h: 84px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  color-scheme: dark; /* o site é sempre noturno, nos dois temas do aparelho */
+}

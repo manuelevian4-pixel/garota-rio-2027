@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>QR Code de votação — Garota Rio 2027</title>
+  <meta name="claude:search" content="Página da organização do Garota Rio 2027 para gerar o QR Code que leva à votação do público. Valida o endereço oficial do site, mostra a prévia do código e de um cartaz azul e dourado e baixa os dois em PNG para impressão.">
+  <link rel="stylesheet" href="css/fontes.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/qrcode.css">
+</head>
+<body>
+  <!-- Página da organização: NÃO tem link no site público.
+       Só gera a imagem do QR Code com o endereço do site; não acessa votos nem resultados. -->
+  <header class="qr-topo wrap">
+    <img src="assets/img/logo-garota-rio.png" alt="Garota Rio" width="640" height="466">
+    <div>
+      <p class="sobretitulo">Área da organização</p>
+      <h1>QR Code de votação</h1>
+    </div>
+  </header>
+
+  <main class="wrap qr">
+    <section class="qr-previa" aria-labelledby="previa-titulo">
+      <div class="qr-previa__topo">
+        <h2 id="previa-titulo" class="qr-sec">Prévia</h2>
+        <div class="qr-abas" role="group" aria-label="Tipo de prévia">
+          <button type="button" data-vista="cartaz" aria-pressed="true">Cartaz</button>
+          <button type="button" data-vista="codigo" aria-pressed="false">Só o código</button>
+        </div>
+      </div>
+      <div class="qr-preview" id="qr-preview" data-vista="cartaz">
+        <p class="qr-vazio">Carregando…</p>
+      </div>
+    </section>
+
+    <section class="qr-painel" aria-labelledby="end-titulo">
+      <h2 id="end-titulo" class="qr-sec">Endereço do site</h2>
+      <form id="qr-form" class="qr-form" novalidate>
+        <label for="qr-url">Endereço público de votação</label>
+        <div class="qr-form__linha">
+          <input id="qr-url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+                 placeholder="https://nome-do-projeto.vercel.app">
+          <button type="submit" class="btn-vote">Validar e gerar</button>
+        </div>
+        <p class="qr-origem" id="qr-origem"></p>
+      </form>
+
+      <div class="qr-msg qr-msg--info" id="qr-msg" aria-live="polite"><p>Verificando…</p></div>
+
+      <dl class="qr-dados">
+        <dt>O código abre</dt>
+        <dd id="qr-codificado">—</dd>
+      </dl>
+      <a class="qr-abrir" id="qr-abrir" href="#" target="_blank" rel="noopener" hidden>Abrir este endereço para conferir →</a>
+
+      <h2 class="qr-sec qr-sec--baixar">Baixar em PNG</h2>
+      <div class="qr-baixar">
+        <div class="qr-baixar__item">
+          <label for="qr-tamanho">Só o código</label>
+          <select id="qr-tamanho">
+            <option value="1024">1024 px · redes e telão</option>
+            <option value="2048" selected>2048 px · flyer</option>
+            <option value="4096">4096 px · cartaz grande</option>
+          </select>
+          <button type="button" class="qr-btn" id="baixar-codigo" disabled>Baixar código</button>
+        </div>
+        <div class="qr-baixar__item">
+          <span class="qr-baixar__rotulo">Cartaz pronto</span>
+          <p>2400 × 3200 px, cerca de 20 × 27 cm em 300 dpi.</p>
+          <button type="button" class="qr-btn qr-btn--ouro" id="baixar-cartaz" disabled>Baixar cartaz</button>
+        </div>
+      </div>
+
+      <ul class="qr-dicas">
+        <li>Imprima o código com pelo menos 3 cm de lado (flyer) ou 15 cm (cartaz de parede).</li>
+        <li>Antes de imprimir em quantidade, teste com a câmera de um Android e de um iPhone.</li>
+        <li>O QR Code guarda apenas o endereço do site: não vota, não identifica ninguém e não dá acesso ao painel.</li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- Biblioteca local (MIT, Kazuhiko Arase), sem dependências externas -->
+  <script src="js/vendor/qrcode-generator.js"></script>
+  <script type="module" src="js/qrcode.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+/* Página do QR Code (qrcode.html) — usa os tokens do site; não afeta outras páginas */
+.qr-topo { display: flex; align-items: center; gap: 18px; padding-top: 28px; padding-bottom: 14px; }
+.qr-topo img { width: 110px; height: auto; }
+.qr-topo h1 { margin: 0; font: 600 clamp(26px, 4vw, 40px)/1.1 var(--font-title); }
+
+.qr { display: grid; gap: 34px; padding-bottom: 60px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .qr { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+
+.qr-sec { font: 600 18px/1.2 var(--font-title) !important; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0 0 16px !important; }
+.qr-sec--baixar { margin-top: 30px !important; }
+
+/* Prévia */
+.qr-previa__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.qr-previa__topo .qr-sec { margin: 0 !important; }
+.qr-abas { display: inline-flex; padding: 4px; border-radius: 999px; border: 1px solid var(--line); background: rgba(3,12,32,.5); }
+.qr-abas button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; font-size: 14px; color: var(--ink-soft); }
+.qr-abas button[aria-pressed="true"] { background: var(--gold); color: var(--navy-deep); font-weight: 600; }
+
+.qr-preview { display: grid; place-items: center; padding: 18px; border-radius: var(--radius); border: 1px solid var(--line); background: rgba(10,34,80,.35); min-height: 320px; }
+.qr-preview canvas { display: block; width: 100%; max-width: 460px; height: auto; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+.qr-preview[data-vista="codigo"] canvas { max-width: 360px; }
+.qr-vazio { margin: 0; max-width: 30ch; text-align: center; color: var(--ink-soft); }
+
+/* Formulário */
+.qr-form label, .qr-baixar label, .qr-baixar__rotulo { display: block; margin-bottom: 8px; font-weight: 600; font-size: 15px; }
+.qr-form__linha { display: flex; flex-wrap: wrap; gap: 10px; }
+.qr-form input { flex: 1 1 260px; min-height: 48px; padding: 0 16px; font: 16px var(--font-text); color: var(--ink);
+  background: rgba(3,12,32,.6); border: 1.5px solid rgba(184,195,217,.3); border-radius: 12px; }
+.qr-form input:focus { border-color: var(--gold); outline: none; }
+.qr-form .btn-vote { min-height: 48px; background: none; }
+.qr-form .btn-vote:hover { background: var(--gold); }
+.qr-origem { margin: 8px 0 0; font-size: 13px; color: var(--ink-soft); }
+
+.qr-msg { margin-top: 18px; padding: 14px 18px; border-radius: 14px; border: 1px solid; font-size: 15px; }
+.qr-msg p { margin: 0; }
+.qr-msg p + p { margin-top: 8px; }
+.qr-msg--info { border-color: rgba(184,195,217,.3); background: rgba(10,34,80,.45); color: var(--ink-soft); }
+.qr-msg--ok { border-color: var(--gold); background: rgba(212,166,74,.12); }
+.qr-msg--ok > p:first-child::before { content: "✓ "; color: var(--gold-light); font-weight: 700; }
+.qr-msg--erro { border-color: #e07a6a; background: rgba(224,122,106,.12); }
+.qr-msg__aviso { font-size: 14px; color: var(--gold-light); }
+
+.qr-dados { margin: 18px 0 6px; }
+.qr-dados dt { font-size: 13px; color: var(--ink-soft); }
+.qr-dados dd { margin: 2px 0 0; font-weight: 600; font-size: 17px; overflow-wrap: anywhere; color: var(--gold-light); }
+.qr-abrir { display: inline-block; font-size: 14px; color: var(--ink-soft); }
+.qr-abrir:hover { color: var(--gold-light); }
+
+/* Downloads */
+.qr-baixar { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.qr-baixar__item { display: flex; flex-direction: column; padding: 16px; border-radius: 16px; border: 1px solid rgba(184,195,217,.18); background: rgba(10,34,80,.4); }
+.qr-baixar__item p { margin: 0 0 12px; font-size: 14px; color: var(--ink-soft); flex: 1; }
+.qr-baixar select { min-height: 44px; margin-bottom: 12px; padding: 0 12px; font: 15px var(--font-text); color: var(--ink);
+  background: var(--navy-2); border: 1.5px solid rgba(184,195,217,.3); border-radius: 10px; }
+.qr-btn { margin-top: auto; min-height: 46px; border-radius: 999px; border: 1.5px solid var(--gold); background: none; font-weight: 600; }
+.qr-btn:hover:not(:disabled) { background: rgba(212,166,74,.18); }
+.qr-btn--ouro { background: var(--gold-grad); color: var(--navy-deep); border-color: transparent; }
+.qr-btn--ouro:hover:not(:disabled) { background: var(--gold-grad); filter: brightness(1.08); }
+.qr-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.qr-dicas { margin: 26px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; color: var(--ink-soft); }

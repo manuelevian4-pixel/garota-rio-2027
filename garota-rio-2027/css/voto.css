@@ -1,0 +1,36 @@
+/* Janela de confirmação sobre o próprio cartão */
+.voto {
+  position: absolute; inset: 0; z-index: 6; border-radius: var(--radius);
+  display: grid; place-content: center; justify-items: center; gap: 10px; padding: 18px 16px; overflow-y: auto;
+  text-align: center; background: rgba(3,12,32,.86); backdrop-filter: blur(6px);
+  border: 1.5px solid var(--gold-light);
+  animation: voto-in .3s var(--ease);
+}
+@keyframes voto-in { from { opacity: 0; transform: scale(.96); } }
+
+.voto__thumb { position: relative; flex: none; width: 84px; height: 84px; border-radius: 50%; overflow: hidden; border: 2px solid var(--gold); background: var(--navy-2); }
+.voto__thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.voto__thumb .card__vazio b { font-size: 32px; }
+.voto__thumb .card__vazio span { display: none; }
+
+.voto__etiqueta { margin: 0; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.voto__nome { margin: 0; font: 600 22px/1.15 var(--font-title); }
+.voto__msg { margin: 0; color: var(--ink-soft); font-size: 15px; max-width: 18em; }
+
+.voto__acoes { display: grid; gap: 10px; width: 100%; max-width: 240px; margin-top: 4px; }
+.voto__btn {
+  min-height: 46px; border-radius: 999px; font-weight: 600; font-size: 14px; letter-spacing: .08em;
+  border: 1.5px solid var(--gold); background: transparent; transition: filter .2s, background .2s;
+}
+.voto__btn--confirmar { background: var(--gold-grad); color: var(--navy-deep); border-color: transparent; }
+.voto__btn--confirmar:hover { filter: brightness(1.08); }
+.voto__btn--voltar:hover { background: rgba(212,166,74,.15); }
+.voto__btn:disabled { opacity: .6; cursor: progress; }
+
+.voto__spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(212,166,74,.25); border-top-color: var(--gold-light); animation: girar .8s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* Estados de resultado */
+.voto--sucesso .voto__icone { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; background: var(--gold-grad); color: var(--navy-deep); }
+.voto--erro { border-color: #e0a05a; }
+.voto--erro .voto__icone { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; border: 2px solid #e0a05a; color: #f3c27f; }

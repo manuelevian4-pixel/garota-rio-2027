@@ -1,0 +1,97 @@
+/* Carrossel editorial das candidatas */
+.candidatas { padding: 24px 0 8px; position: relative; }
+.candidatas__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; }
+.candidatas__dica { display: flex; align-items: center; gap: 22px; }
+.candidatas__dica p { margin: 0; max-width: 15em; text-align: right; color: var(--ink-soft); font-size: 14px; }
+.setas { display: flex; gap: 12px; }
+
+.carrossel {
+  --card-w: clamp(240px, 25vw, 330px);
+  display: flex; gap: clamp(18px, 3vw, 44px);
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  padding: 56px calc(50% - var(--card-w) / 2) 44px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.carrossel::-webkit-scrollbar { display: none; }
+.carrossel:focus-visible { outline-offset: -6px; }
+
+.card {
+  position: relative; flex: 0 0 var(--card-w); scroll-snap-align: center;
+  transform: scale(.88); opacity: .72;
+  transition: transform .5s var(--ease), opacity .5s var(--ease);
+}
+.card.is-ativo { transform: scale(1.04); opacity: 1; z-index: 2; }
+
+.card__frame {
+  position: relative; aspect-ratio: 3 / 4.15; border-radius: var(--radius); overflow: hidden;
+  border: 1.5px solid var(--line); background: var(--navy-2);
+  box-shadow: 0 24px 50px rgba(0,0,0,.45);
+  transition: border-color .4s, box-shadow .4s;
+}
+.card.is-ativo .card__frame {
+  border-color: var(--gold-light);
+  box-shadow: 0 0 0 1px rgba(246,220,149,.25), 0 0 46px rgba(212,166,74,.35), 0 30px 60px rgba(0,0,0,.55);
+}
+/* reflexo luminoso discreto no topo do cartão */
+.card__frame::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(200deg, rgba(246,220,149,.22) 0%, transparent 32%),
+              linear-gradient(0deg, rgba(3,12,32,.85) 0%, transparent 38%);
+}
+
+/* A própria foto é o botão de voto */
+.card__foto { all: unset; display: block; position: absolute; inset: 0; cursor: pointer; }
+.card__foto:focus-visible { outline: 2px solid var(--gold-light); outline-offset: -4px; border-radius: var(--radius); }
+.card__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; transition: transform .8s var(--ease); }
+.card__foto:hover img { transform: scale(1.03); }
+
+/* Espaço reservado enquanto a foto oficial não chega (sem rosto fictício) */
+.card__vazio {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px;
+  background:
+    radial-gradient(220px 260px at 50% 35%, rgba(47,127,224,.28), transparent 70%),
+    linear-gradient(160deg, var(--navy-2), var(--navy-deep));
+  color: var(--ink-soft); font-size: 13px; text-align: center; padding-bottom: 22%;
+}
+.card__vazio b { font: 600 clamp(64px, 8vw, 96px)/1 var(--font-title); background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.card__mini {
+  position: absolute; left: -16px; bottom: 40px; z-index: 3; width: 34%; aspect-ratio: 3/4;
+  border-radius: 12px; overflow: hidden; border: 1.5px solid var(--gold);
+  box-shadow: 0 12px 28px rgba(0,0,0,.55); background: var(--navy-2); pointer-events: none;
+}
+.card__mini img { width: 100%; height: 100%; object-fit: cover; }
+.card__mini .card__vazio b { font-size: 28px; }
+.card__mini .card__vazio span { display: none; }
+.card__mini .card__vazio, .voto__thumb .card__vazio { padding-bottom: 0; }
+
+.card__nome {
+  position: absolute; left: 50%; bottom: 16px; z-index: 4; transform: translateX(-38%);
+  margin: 0; padding: 9px 22px; border-radius: 999px; white-space: nowrap; max-width: 76%;
+  overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+  background: rgba(3,12,32,.82); border: 1px solid var(--gold);
+  font-weight: 600; font-size: clamp(13px, 1.25vw, 16px); letter-spacing: .1em; text-transform: uppercase;
+}
+
+/* Selo dourado: aparece SOMENTE depois que o backend confirma o voto */
+.card__check {
+  position: absolute; top: 14px; right: 14px; z-index: 4; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(3,12,32,.7); border: 2px solid var(--gold-light);
+  color: var(--gold-light); font-size: 22px;
+}
+
+.carrossel__pontos { display: flex; justify-content: center; gap: 8px; }
+.carrossel__pontos i { width: 7px; height: 7px; border-radius: 50%; background: rgba(212,166,74,.3); transition: width .3s, background .3s; }
+.carrossel__pontos i.is-on { width: 22px; border-radius: 4px; background: var(--gold); }
+
+.aviso-dados { text-align: center; color: var(--ink-soft); font-size: 13px; margin: 14px 16px 0; }
+
+@media (max-width: 760px) {
+  .candidatas__head { align-items: flex-start; }
+  .candidatas__dica { width: 100%; justify-content: space-between; }
+  .candidatas__dica p { text-align: left; }
+  .carrossel { --card-w: min(74vw, 320px); padding-top: 40px; gap: 14px; }
+  .card { transform: scale(.9); }
+  .card.is-ativo { transform: scale(1); }
+  .card__mini { left: -10px; width: 32%; }
+}

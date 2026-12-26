@@ -1,0 +1,53 @@
+/* Painel principal: foto original de Parati + degradê azul + luz dourada */
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: clamp(560px, 92vh, 860px);
+  display: flex; align-items: center;
+}
+.hero__foto {
+  position: absolute; inset: 0 0 0 26%; z-index: -3;
+  background: url("../assets/img/parati.jpg") 60% 50% / cover no-repeat;
+  /* a máscara funde a foto ao azul sem apagar a cena */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%, #000 100%);
+          mask-image: linear-gradient(90deg, transparent 0%, #000 34%, #000 100%);
+}
+.hero__luz {
+  position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--navy-deep) 0%, rgba(6,22,52,.88) 28%, rgba(6,22,52,.25) 55%, rgba(6,22,52,0) 75%),
+    linear-gradient(180deg, rgba(3,12,32,.75) 0%, rgba(3,12,32,0) 22%),
+    radial-gradient(500px 260px at 22% 62%, rgba(246,220,149,.16), transparent 70%);
+}
+.hero__conteudo { width: 100%; max-width: 1400px; margin-inline: auto; padding: 150px clamp(16px, 6vw, 110px) 120px; }
+
+.hero__titulo { margin: 0; font-family: var(--font-title); font-weight: 600; line-height: .86; display: grid; justify-items: start; width: max-content; max-width: 100%; }
+.hero__garota {
+  font-size: clamp(48px, 9vw, 120px); letter-spacing: .01em;
+  background: linear-gradient(180deg, #ffffff 0%, #cfd6e2 55%, #8e9ab0 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero__rio {
+  font-size: clamp(96px, 18vw, 230px); font-weight: 700; letter-spacing: -.02em; margin-top: -.06em;
+  background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 6px 22px rgba(212,166,74,.28));
+}
+.hero__ano {
+  justify-self: stretch; display: flex; align-items: center; gap: .5em; margin-top: .25em;
+  font-size: clamp(30px, 4.6vw, 58px); font-weight: 500; letter-spacing: .5em; color: var(--ink);
+}
+.hero__ano i { flex: 1; height: 1.5px; background: linear-gradient(90deg, transparent, var(--gold-light)); }
+.hero__ano i:last-child { background: linear-gradient(90deg, var(--gold-light), transparent); margin-left: -.5em; }
+
+.hero__curvas { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: clamp(70px, 12vw, 180px); }
+
+/* Celular: a foto vira faixa superior e o título desce para frente */
+@media (max-width: 760px) {
+  .hero { min-height: 640px; align-items: flex-end; }
+  .hero__foto { inset: 0 0 30% 0; background-position: 70% 50%;
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+            mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+  .hero__luz { background:
+    linear-gradient(180deg, rgba(3,12,32,.7) 0%, rgba(3,12,32,0) 25%, rgba(6,22,52,.1) 45%, var(--navy) 78%),
+    radial-gradient(300px 200px at 30% 75%, rgba(246,220,149,.14), transparent 70%); }
+  .hero__conteudo { padding: 0 20px 96px; }
+}

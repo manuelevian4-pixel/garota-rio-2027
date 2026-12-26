@@ -1,0 +1,50 @@
+/* Tela de identificação, status da participação e ajustes da votação */
+body.sem-rolagem { overflow: hidden; }
+
+.ident { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; }
+.ident[hidden] { display: none; }
+.ident__fundo { position: absolute; inset: 0; background: rgba(3,12,32,.82); backdrop-filter: blur(8px); }
+.ident__caixa {
+  position: relative; width: min(100%, 420px); max-height: calc(100dvh - 32px); overflow: auto;
+  display: grid; gap: 10px; padding: 28px 24px 22px; border-radius: 22px; text-align: center;
+  background: radial-gradient(320px 200px at 50% 0%, rgba(47,127,224,.28), transparent 70%), linear-gradient(180deg, var(--navy-2), var(--navy-deep));
+  border: 1.5px solid var(--gold); box-shadow: 0 0 50px rgba(212,166,74,.22), 0 30px 70px rgba(0,0,0,.6);
+  animation: voto-in .3s var(--ease);
+}
+.ident__x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; background: none; color: var(--ink-soft); font-size: 28px; line-height: 1; }
+.ident__logo { width: 120px; height: auto; margin: 0 auto 4px; }
+.ident__sobre { margin: 0; color: var(--gold); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; }
+.ident h2 { font: 600 30px/1.1 var(--font-title); }
+.ident__texto { margin: 0 0 6px; color: var(--ink-soft); font-size: 15px; }
+.ident label { text-align: left; font-size: 14px; font-weight: 600; }
+.ident input {
+  width: 100%; min-height: 52px; padding: 0 16px; border-radius: 14px; font: 17px var(--font-text);
+  color: var(--ink); background: rgba(3,12,32,.6); border: 1.5px solid rgba(184,195,217,.35);
+}
+.ident input:focus { outline: none; border-color: var(--gold-light); box-shadow: 0 0 0 3px rgba(246,220,149,.2); }
+.ident input[aria-invalid="true"] { border-color: #e0a05a; }
+.ident__erro { min-height: 1.2em; margin: 0; text-align: left; color: #f3c27f; font-size: 14px; }
+.ident__btn {
+  min-height: 52px; border: 0; border-radius: 999px; font-weight: 600; letter-spacing: .1em;
+  background: var(--gold-grad); color: var(--navy-deep);
+}
+.ident__btn:hover { filter: brightness(1.08); }
+.ident__nota { margin: 2px 0 0; color: var(--ink-soft); font-size: 13px; }
+
+/* Nome + idade/altura no cartão */
+.card__nome small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 500; letter-spacing: .06em; text-transform: none; color: var(--gold-light); }
+
+/* Avisos acima do carrossel */
+.candidatas__avisos { display: grid; gap: 8px; margin-top: 18px; }
+.candidatas__avisos p { margin: 0; }
+.status-part { color: var(--ink-soft); font-size: 15px; }
+.status-part b { color: var(--gold-light); font-weight: 600; }
+.link-btn { border: 0; background: none; padding: 6px 2px; color: var(--gold); text-decoration: underline; font-size: 15px; }
+.aviso-teste {
+  justify-self: start; padding: 6px 12px; border-radius: 999px; font-size: 13px;
+  color: #f3c27f; border: 1px dashed rgba(224,160,90,.6); background: rgba(224,160,90,.08);
+}
+
+/* Estados extras da confirmação */
+.voto--info .voto__icone { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; border: 2px solid var(--gold-light); color: var(--gold-light); }
+.voto__teste { margin: 0; padding: 6px 10px; border-radius: 10px; font-size: 12.5px; color: #f3c27f; border: 1px dashed rgba(224,160,90,.6); max-width: 20em; }

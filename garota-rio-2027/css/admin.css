@@ -1,0 +1,26 @@
+/* Painel administrativo */
+.adm-topo { display: flex; align-items: center; gap: 18px; padding-top: 28px; padding-bottom: 10px; }
+.adm-topo img { width: 110px; height: auto; }
+.adm-topo h1 { margin: 0; font: 600 clamp(26px, 4vw, 40px)/1.1 var(--font-title); }
+.adm { display: grid; gap: 34px; padding-bottom: 60px; }
+.adm h2 { font-size: 20px; }
+.adm-sec { font: 600 18px/1.2 var(--font-title) !important; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 18px !important; }
+.adm-estado { padding: 18px 20px; border-radius: 16px; border: 1px solid var(--line); background: rgba(10,34,80,.45); }
+.adm-estado h2 { margin-bottom: 6px; font-size: 16px; color: var(--gold-light); }
+.adm-estado p { margin: 0; color: var(--ink-soft); }
+.adm-nota { color: var(--ink-soft); font-size: 14px; margin: 14px 0 0; }
+
+.podio { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 12px; }
+.podio__lugar { display: grid; justify-items: center; align-content: end; gap: 6px; padding: 16px 10px; border-radius: 16px 16px 6px 6px; text-align: center;
+  border: 1px solid var(--line); background: linear-gradient(180deg, rgba(212,166,74,.18), rgba(10,34,80,.5)); }
+.podio__lugar--1 { min-height: 220px; border-color: var(--gold-light); box-shadow: 0 0 40px rgba(212,166,74,.25); }
+.podio__lugar--2 { min-height: 170px; }
+.podio__lugar--3 { min-height: 140px; }
+.podio__pos { font: 700 38px/1 var(--font-title); background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.podio__nome { font-weight: 600; }
+.podio__votos { color: var(--ink-soft); font-size: 14px; }
+
+.adm-lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.adm-lista li { display: grid; grid-template-columns: 2.5em minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 12px; background: rgba(10,34,80,.4); border: 1px solid rgba(184,195,217,.15); }
+.adm-lista .pos { color: var(--gold); font-weight: 600; }
+.adm-lista .vz { color: var(--ink-soft); }

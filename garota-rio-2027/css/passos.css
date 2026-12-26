@@ -1,0 +1,22 @@
+/* Instruções de votação: três passos compactos */
+.passos { padding: 34px 0 10px; }
+.passos__lista {
+  list-style: none; margin: 0 auto; display: flex; align-items: center; justify-content: center;
+  gap: 18px clamp(18px, 4vw, 64px); flex-wrap: wrap;
+}
+.passos__lista li { display: flex; align-items: center; gap: 14px; font-size: 15.5px; max-width: 250px; position: relative; }
+.passos__lista li + li::before {
+  content: "›"; position: absolute; left: clamp(-44px, -2.8vw, -14px); color: var(--gold); font-size: 30px; line-height: 1;
+}
+.passos__num {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--gold-grad); color: var(--navy-deep); font: 700 19px/1 var(--font-title);
+  box-shadow: 0 0 22px rgba(212,166,74,.35);
+}
+.passos__lista svg { flex: none; width: 42px; height: 42px; fill: none; stroke: var(--gold-light); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-width: 760px) {
+  .passos__lista { flex-direction: column; align-items: stretch; gap: 14px; max-width: 360px; }
+  .passos__lista li { max-width: none; padding: 12px 14px; border: 1px solid rgba(212,166,74,.25); border-radius: 14px; background: rgba(10,34,80,.35); }
+  .passos__lista li + li::before { display: none; }
+}
