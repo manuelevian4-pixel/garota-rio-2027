@@ -15,6 +15,5 @@
    - nada de endereço de pré-visualização da Vercel (com "-git-")
    - deve ser a página principal de votação, nunca admin.html
    ===================================================================== */
-export const QR_CONFIG = {
-  URL_PUBLICA: "https://garota-rio-2027-garota-rio-2027-rcb.vercel.app"
+export const QR_CONFIG = {URL_PUBLICA: "https://garota-rio-2027-garota-rio-2027-adf.vercel.app"
 };
