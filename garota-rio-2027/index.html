@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Garota Rio 2027</title>
-  <meta name="claude:search" content="Site do concurso Garota Rio 2027, com apresentação das candidatas em carrossel editorial e votação do público. O visitante informa o nome, toca na foto da candidata, confirma o voto numa janela sobre o próprio cartão e vê o resultado do registro. Visual azul-marinho com detalhes dourados, foto do espaço de Parati no painel principal e carrossel de patrocinadores.">
+  <meta name="claude:search" content="Site do concurso Garota Rio 2027, com apresentação das candidatas em carrossel editorial e votação do público. O visitante informa o nome, toca na foto da candidata, confirma o voto numa janela sobre o próprio cartão e vê o resultado do registro. Visual azul-marinho com detalhes dourados, foto do espaço de Parati no painel principal seções sobre o concurso, premiações, compromisso com o Rio da Ponte e organizadoras, e carrossel de patrocinadores.">
   <link rel="stylesheet" href="css/fontes.css">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/patrocinadores.css">
   <link rel="stylesheet" href="css/footer.css">
   <link rel="stylesheet" href="css/identificacao.css">
+  <link rel="stylesheet" href="css/institucional.css">
 </head>
 <body>
 
@@ -119,6 +120,79 @@
       </ol>
     </section>
 
+    <!-- 4b. INSTITUCIONAL: sobre, premiações, compromisso e organização --
+         Textos aqui; valores, brindes e organizadoras em js/data/institucional.js -->
+    <section class="inst" id="sobre" aria-labelledby="sobre-titulo">
+      <div class="wrap inst__sobre">
+        <div class="inst__texto">
+          <p class="sobretitulo">Sobre o concurso</p>
+          <h2 id="sobre-titulo">Muito além da <em>beleza</em></h2>
+          <p class="inst__lead">Oportunidades, valorização e transformação.</p>
+          <p>O Garota Rio é um concurso de beleza feminina que celebra a autoestima, a confiança, a personalidade e o potencial de cada participante.</p>
+          <p>Mais do que um desfile, é uma iniciativa que busca criar oportunidades, valorizar as mulheres e fortalecer a comunidade. A cada edição, o concurso procura crescer, trazer novidades e proporcionar experiências especiais para as meninas que fazem parte dessa história.</p>
+        </div>
+        <div class="inst__objetivos">
+          <h3>Nossos objetivos</h3>
+          <ul>
+            <li>Valorizar a beleza feminina em suas diferentes formas</li>
+            <li>Incentivar a autoestima, a confiança e a feminilidade</li>
+            <li>Promover o protagonismo e a participação das mulheres</li>
+            <li>Criar oportunidades e experiências para as participantes</li>
+            <li>Fortalecer os laços com a comunidade</li>
+            <li>Crescer e trazer melhorias a cada nova edição</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="inst inst--premios" id="premiacoes" aria-labelledby="premios-titulo">
+      <div class="wrap">
+        <div class="inst__cabeca">
+          <p class="sobretitulo">Premiações</p>
+          <h2 id="premios-titulo">O destaque é <em>reconhecido</em></h2>
+          <p>As participantes concorrem a prêmios em dinheiro e brindes.</p>
+        </div>
+        <ol class="premios" id="premios-lista"></ol>
+        <p class="premios__aviso" id="premios-aviso">Valores sujeitos à confirmação da organização.</p>
+        <div class="brindes">
+          <p class="brindes__titulo">Brindes complementares</p>
+          <ul class="brindes__lista" id="brindes-lista"></ul>
+          <p class="brindes__nota">Os brindes podem mudar a cada edição.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="inst inst--compromisso" id="projetos" aria-labelledby="comp-titulo">
+      <div class="wrap inst__comp">
+        <div class="inst__comp-foto" role="img" aria-label="Espaço do Rio da Ponte, em Parati"></div>
+        <div class="inst__comp-texto">
+          <p class="sobretitulo">Compromisso com a comunidade</p>
+          <h2 id="comp-titulo">Cuidar do <em>Rio da Ponte</em></h2>
+          <p>O Garota Rio carrega um compromisso com o lugar onde acontece: o Rio da Ponte, em Parati. Por meio de iniciativas de cuidado, organização e valorização do espaço, o projeto busca contribuir para um ambiente melhor para todos.</p>
+          <h3>O que buscamos</h3>
+          <ul class="inst__metas">
+            <li>Limpeza e organização do espaço</li>
+            <li>Incentivo à preservação ambiental</li>
+            <li>Valorização do local onde acontece o evento</li>
+            <li>Melhorar a identificação do espaço, com a ideia de instalar um letreiro</li>
+            <li>Mobilização e participação da comunidade</li>
+          </ul>
+          <p class="inst__frase">Beleza que inspira, oportunidades que transformam e uma comunidade que cresce junto.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="inst inst--org" id="contato" aria-labelledby="org-titulo">
+      <div class="wrap">
+        <div class="inst__cabeca">
+          <p class="sobretitulo">Organização</p>
+          <h2 id="org-titulo">Quem faz o <em>Garota Rio</em></h2>
+          <p>O concurso é organizado por um grupo de cinco mulheres. Fale com a organização pelo WhatsApp.</p>
+        </div>
+        <ul class="orgs" id="org-lista"></ul>
+      </div>
+    </section>
+
     <!-- 5. PATROCINADORES ------------------------------------------------ -->
     <section class="patro" aria-labelledby="patro-titulo">
       <h2 class="patro__titulo" id="patro-titulo"><span>Nossos patrocinadores</span></h2>
@@ -141,17 +215,17 @@
         <img src="assets/img/logo-garota-rio.png" alt="Garota Rio" width="640" height="466" loading="lazy">
         <p class="rodape__nome">Garota Rio <b>2027</b></p>
       </div>
-      <div id="sobre">
+      <div>
         <h3>Sobre o concurso</h3>
-        <p class="a-preencher">Texto institucional a ser enviado pela organização.</p>
+        <p>Um concurso de beleza feminina que valoriza as participantes e cria oportunidades. <a href="#sobre">Saiba mais</a></p>
       </div>
-      <div id="projetos">
+      <div>
         <h3>Projetos</h3>
-        <p class="a-preencher">Projetos e ações sociais do concurso — conteúdo a ser enviado.</p>
+        <p>Cuidado e valorização do Rio da Ponte, em Parati, junto com a comunidade. <a href="#projetos">Conheça</a></p>
       </div>
-      <div id="contato">
+      <div>
         <h3>Contato</h3>
-        <p class="a-preencher">E-mail, telefone e redes sociais — a preencher.</p>
+        <p>Fale com as organizadoras pelo WhatsApp. <a href="#contato">Ver contatos</a></p>
       </div>
     </div>
     <p class="rodape__base">
@@ -181,6 +255,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/components/institucional.js"></script>
 </body>
 
 </html>
