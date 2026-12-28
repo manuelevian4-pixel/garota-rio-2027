@@ -7,7 +7,7 @@
    Os itens abaixo são espaços reservados.
    ===================================================================== */
 export const patrocinadores = [
-  { id: "p01", nome: "", logo: null, link: null },
+  { id: "p01", nome: "Paraty-climatização", logo:"assets/patrocinadores/Paraty-climatização.png",link: null },
   { id: "p02", nome: "", logo: null, link: null },
   { id: "p03", nome: "", logo: null, link: null },
   { id: "p04", nome: "", logo: null, link: null },
