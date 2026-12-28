@@ -1,275 +1,397 @@
+/* =====================================================================
+   PAINEL ADMINISTRATIVO — Garota Rio 2027
+   - Login individual (Supabase Auth). Só entra quem está na tabela
+     "administradores" (ver supabase/admin-seguro.sql).
+   - A sessão renova sozinha: o painel não cai no meio do evento.
+   - Ranking com empates, porcentagem, vantagem da líder e atualização
+     automática.
+   - Modo telão: revelação de baixo para cima, pódio por último.
+   ===================================================================== */
 import { candidatas } from "./data/candidatas.js";
-import {
-  loginAdmin,
-  obterResultados,
-  atualizarConfiguracao,
-} from "./services/api.js";
+import { entrarAdmin, renovarSessaoAdmin, obterPainelAdmin, alterarVotacaoAdmin, temBackend } from "./services/api.js";
+import { esc } from "./utils.js";
 
-const LOGO_FALLBACK = "assets/img/logo-garota-rio.png";
-const STORAGE_TOKEN_KEY = "garota_rio_admin_token";
+const CHAVE_SESSAO = "gr2027_admin_sessao";
+const INTERVALO_MS = 10000;
+const FOTO_RESERVA = "assets/img/logo-garota-rio.png";
 
-const elEstadoTexto = document.getElementById("estado-texto");
-const elLoginBox = document.getElementById("login-box");
-const elFormLogin = document.getElementById("form-login-admin");
-const elInputEmail = document.getElementById("admin-email");
-const elInputSenha = document.getElementById("admin-senha");
-const elBtnLogin = document.getElementById("btn-login-admin");
-const elLoginErro = document.getElementById("login-erro");
+const $ = (id) => document.getElementById(id);
+const el = {
+  aviso: $("aviso"), loginBox: $("login-box"), form: $("form-login"), email: $("admin-email"), senha: $("admin-senha"),
+  verSenha: $("btn-ver-senha"), entrar: $("btn-entrar"), loginErro: $("login-erro"),
+  painel: $("painel"), conta: $("conta"), contaNome: $("conta-nome"), sair: $("btn-sair"),
+  total: $("r-total"), lider: $("r-lider"), vantagem: $("r-vantagem"), votacao: $("r-votacao"), revelado: $("r-revelado"),
+  btnVotacao: $("btn-votacao"), btnRevelar: $("btn-revelar"), btnTelao: $("btn-telao"), btnAtualizar: $("btn-atualizar"),
+  auto: $("auto"), atualizadoEm: $("atualizado-em"), podio: $("podio"), lista: $("lista"),
+  telao: $("telao"), palco: $("telao-palco"), tVoltar: $("telao-voltar"), tProximo: $("telao-proximo"), tSair: $("telao-sair"), tDica: $("telao-dica"),
+};
 
-const elControlesBox = document.getElementById("controles-box");
-const elBtnAlternarVotacao = document.getElementById("btn-alternar-votacao");
-const elBtnAlternarResultado = document.getElementById("btn-alternar-resultado");
-const elBtnAtualizar = document.getElementById("btn-atualizar-ranking");
-const elBtnSair = document.getElementById("btn-sair-admin");
+const cadastro = new Map(candidatas.map((c) => [String(c.id), c]));
+let sessao = lerSessao();
+let estado = null;          // último painel carregado
+let timer = null;
+let carregando = false;
 
-const elPodio = document.getElementById("podio");
-const elLista = document.getElementById("lista");
-
-let tokenAtual = sessionStorage.getItem(STORAGE_TOKEN_KEY) || null;
-let estadoAtual = { votacaoAberta: false, resultadoRevelado: false };
-
-const mapaCandidatas = new Map(candidatas.map((c) => [String(c.id), c]));
-
-function escaparHtml(valor) {
-  return String(valor ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+/* ---------------- sessão ---------------- */
+function lerSessao() {
+  try { return JSON.parse(sessionStorage.getItem(CHAVE_SESSAO)) || null; } catch { return null; }
+}
+function gravarSessao(s) {
+  sessao = s;
+  try { s ? sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(s)) : sessionStorage.removeItem(CHAVE_SESSAO); } catch { /* sem armazenamento */ }
+  try { sessionStorage.removeItem("garota_rio_admin_token"); } catch { /* chave da versão antiga */ }
 }
 
-function resolverFoto(item) {
-  const id = String(item?.id ?? item?.candidata_id ?? item?.candidataId ?? "");
-  const local = mapaCandidatas.get(id);
-  return (
-    item?.fotoPrincipal ||
-    item?.foto_principal ||
-    local?.fotoPrincipal ||
-    local?.fotoSecundaria ||
-    LOGO_FALLBACK
-  );
+async function tokenValido() {
+  if (!sessao) throw Object.assign(new Error("Entre novamente."), { codigo: "SEM_SESSAO" });
+  if (sessao.expiraEm - Date.now() > 120000) return sessao.accessToken;
+  const nova = await renovarSessaoAdmin(sessao.refreshToken);
+  gravarSessao({ ...nova, email: nova.email || sessao.email, nome: sessao.nome });
+  return sessao.accessToken;
 }
 
-function resolverNome(item) {
-  const id = String(item?.id ?? item?.candidata_id ?? item?.candidataId ?? "");
-  const local = mapaCandidatas.get(id);
-  return item?.nome || local?.nome || `Candidata ${id || "—"}`;
+const ehErroDeToken = (e) => /PGRST30[13]/.test(e?.codigo || "") || /jwt/i.test(e?.message || "");
+
+/* Executa uma chamada com o token; se ele venceu, renova e tenta de novo */
+async function comToken(acao) {
+  try {
+    return await acao(await tokenValido());
+  } catch (erro) {
+    if (!ehErroDeToken(erro) || !sessao) throw erro;
+    sessao.expiraEm = 0;
+    return acao(await tokenValido());
+  }
 }
 
-function definirEstado(texto) {
-  if (elEstadoTexto) elEstadoTexto.textContent = texto;
+/* ---------------- dados ---------------- */
+const numero = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+
+function normalizar(dados) {
+  const bruto = Array.isArray(dados?.ranking) ? dados.ranking : Array.isArray(dados) ? dados : [];
+  const votosPorId = new Map();
+  bruto.forEach((i) => {
+    const id = String(i?.candidata_id ?? i?.candidataId ?? i?.id ?? "");
+    if (id) votosPorId.set(id, { item: i, votos: numero(i?.votos ?? i?.total_votos ?? i?.total) });
+  });
+
+  // Todas as candidatas do cadastro aparecem, mesmo com 0 voto
+  const ids = new Set([...cadastro.keys(), ...votosPorId.keys()]);
+  const lista = [...ids].map((id) => {
+    const local = cadastro.get(id);
+    const remoto = votosPorId.get(id);
+    return {
+      id,
+      numero: local?.numero || remoto?.item?.numero || "",
+      nome: local?.nome || remoto?.item?.nome || `Candidata ${id}`,
+      foto: local?.fotoPrincipal || remoto?.item?.foto_principal || FOTO_RESERVA,
+      votos: remoto?.votos || 0,
+    };
+  });
+
+  lista.sort((a, b) => b.votos - a.votos || String(a.numero).localeCompare(String(b.numero)));
+  const total = lista.reduce((s, c) => s + c.votos, 0);
+  lista.forEach((c, i) => {
+    c.pos = i > 0 && c.votos === lista[i - 1].votos ? lista[i - 1].pos : i + 1;   // empate divide a posição
+    c.pct = total ? (c.votos / total) * 100 : 0;
+  });
+
+  return {
+    ranking: lista,
+    total,
+    votacaoAberta: Boolean(dados?.votacaoAberta ?? dados?.votacao_aberta),
+    resultadoRevelado: Boolean(dados?.resultadoRevelado ?? dados?.resultado_revelado),
+    admin: dados?.admin || null,
+  };
 }
 
-function mostrarErroLogin(mensagem) {
-  if (elLoginErro) elLoginErro.textContent = mensagem || "";
+const fmtVotos = (n) => `${n.toLocaleString("pt-BR")} ${n === 1 ? "voto" : "votos"}`;
+const fmtPct = (p) => `${p.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+const imgFoto = (c, cls) => `<img class="${cls}" src="${esc(c.foto)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${FOTO_RESERVA}'">`;
+
+/* ---------------- tela ---------------- */
+function avisar(texto, tipo = "info") {
+  el.aviso.textContent = texto || "";
+  el.aviso.dataset.tipo = tipo;
+  el.aviso.hidden = !texto;
 }
 
-function alternarSessaoUI(autenticado) {
-  if (elLoginBox) elLoginBox.hidden = autenticado;
-  if (elControlesBox) elControlesBox.hidden = !autenticado;
+function mostrarLogin(mensagem) {
+  pararAuto();
+  estado = null;
+  el.painel.hidden = true;
+  el.conta.hidden = true;
+  el.loginBox.hidden = false;
+  el.loginErro.textContent = mensagem || "";
 }
 
-function aplicarFallbackImagens(container, seletor) {
-  container?.querySelectorAll(seletor).forEach((img) => {
-    img.addEventListener("error", () => {
-      if (img.dataset.fallbackApplied) return;
-      img.dataset.fallbackApplied = "1";
-      img.src = LOGO_FALLBACK;
-    });
+function mostrarPainel() {
+  el.loginBox.hidden = true;
+  el.painel.hidden = false;
+  el.conta.hidden = false;
+  el.contaNome.textContent = estado?.admin?.nome || estado?.admin?.email || sessao?.email || "";
+}
+
+function renderizar() {
+  const { ranking, total, votacaoAberta, resultadoRevelado } = estado;
+  const [primeira, segunda] = ranking;
+
+  el.total.textContent = total.toLocaleString("pt-BR");
+  if (!total) {
+    el.lider.textContent = "Ainda sem votos";
+    el.vantagem.textContent = "";
+  } else if (segunda && segunda.votos === primeira.votos) {
+    el.lider.textContent = "Empate no 1º lugar";
+    el.vantagem.textContent = ranking.filter((c) => c.pos === 1).map((c) => c.nome).join(" e ");
+  } else {
+    el.lider.textContent = primeira.nome;
+    el.vantagem.textContent = segunda ? `${fmtVotos(primeira.votos - segunda.votos)} à frente da 2ª` : "";
+  }
+  el.votacao.textContent = votacaoAberta ? "Aberta" : "Encerrada";
+  el.votacao.dataset.estado = votacaoAberta ? "aberta" : "encerrada";
+  el.revelado.textContent = resultadoRevelado ? "Resultado revelado ao público" : "Resultado oculto do público";
+
+  rotular(el.btnVotacao, votacaoAberta ? "Encerrar votação" : "Abrir votação");
+  rotular(el.btnRevelar, resultadoRevelado ? "Ocultar resultado" : "Revelar resultado");
+
+  // Pódio: 2º, 1º, 3º (ordem visual)
+  const top = ranking.slice(0, 3);
+  el.podio.innerHTML = [1, 0, 2].map((i) => {
+    const c = top[i];
+    const lugar = i + 1;
+    if (!c) return `<li class="podio__lugar podio__lugar--${lugar}"><span class="podio__pos">${lugar}º</span><span class="podio__nome">—</span></li>`;
+    return `<li class="podio__lugar podio__lugar--${lugar}">
+      ${imgFoto(c, "podio__foto")}
+      <span class="podio__pos">${c.pos}º</span>
+      <span class="podio__nome">${esc(c.nome)}</span>
+      <span class="podio__votos">${fmtVotos(c.votos)} · ${fmtPct(c.pct)}</span>
+    </li>`;
+  }).join("");
+
+  el.lista.innerHTML = ranking.map((c, i) => {
+    const prox = ranking[i - 1];
+    const d = prox && prox.votos > c.votos ? prox.votos - c.votos + 1 : 0;
+    const falta = d ? `${d === 1 ? "falta 1 voto" : `faltam ${d.toLocaleString("pt-BR")} votos`} para passar a ${prox.pos}ª colocada` : "";
+    return `<li class="adm-lista__item${c.pos === 1 && total ? " is-lider" : ""}">
+      <span class="adm-lista__pos">${c.pos}º</span>
+      ${imgFoto(c, "adm-lista__foto")}
+      <div class="adm-lista__corpo">
+        <div class="adm-lista__linha">
+          <span class="adm-lista__nome">${esc(c.nome)}${c.numero ? ` <small>nº ${esc(c.numero)}</small>` : ""}</span>
+          <span class="adm-lista__votos"><b>${c.votos.toLocaleString("pt-BR")}</b> · ${fmtPct(c.pct)}</span>
+        </div>
+        <div class="adm-barra" aria-hidden="true"><i style="width:${c.pct.toFixed(2)}%"></i></div>
+        ${falta ? `<span class="adm-lista__falta">${falta}</span>` : ""}
+      </div>
+    </li>`;
+  }).join("");
+
+  el.atualizadoEm.textContent = `Atualizado às ${new Date().toLocaleTimeString("pt-BR")}`;
+}
+
+/* ---------------- carregar ---------------- */
+async function carregar({ silencioso = false } = {}) {
+  if (carregando) return;
+  carregando = true;
+  if (!silencioso) avisar("Carregando…");
+  try {
+    estado = normalizar(await comToken((t) => obterPainelAdmin(t)));
+    if (estado.admin?.nome && sessao) gravarSessao({ ...sessao, nome: estado.admin.nome });
+    mostrarPainel();
+    renderizar();
+    avisar("");
+    iniciarAuto();
+  } catch (erro) {
+    tratarErro(erro);
+  } finally {
+    carregando = false;
+  }
+}
+
+function tratarErro(erro) {
+  console.error(erro);
+  const cod = erro?.codigo;
+  if (cod === "SEM_PERMISSAO" || cod === "SEM_SESSAO" || cod === "LOGIN" || ehErroDeToken(erro)) {
+    gravarSessao(null);
+    mostrarLogin(cod === "SEM_PERMISSAO" ? erro.message : cod === "LOGIN" ? "Sua sessão expirou. Entre novamente." : "");
+    avisar("");
+    return;
+  }
+  // Falha de rede ou do servidor: mantém o painel com os últimos números
+  avisar(`${erro?.message || "Falha ao falar com o servidor."}${estado ? " Mostrando os últimos números carregados." : ""}`, "erro");
+}
+
+function iniciarAuto() {
+  pararAuto();
+  if (el.auto.checked) timer = setInterval(() => { if (!document.hidden && el.telao.hidden) carregar({ silencioso: true }); }, INTERVALO_MS);
+}
+function pararAuto() { clearInterval(timer); timer = null; }
+
+/* ---------------- ações com confirmação ---------------- */
+function rotular(botao, texto) {
+  if (botao.dataset.confirmando) return;
+  botao.textContent = texto;
+  botao.dataset.rotulo = texto;
+}
+
+function comConfirmacao(botao, acao) {
+  botao.addEventListener("click", async () => {
+    if (!estado) return;
+    if (!botao.dataset.confirmando) {
+      botao.dataset.confirmando = "1";
+      botao.textContent = `Confirmar: ${botao.dataset.rotulo.toLowerCase()}?`;
+      botao.classList.add("is-confirmando");
+      botao._t = setTimeout(() => desarmar(botao), 5000);
+      return;
+    }
+    desarmar(botao);
+    botao.disabled = true;
+    try {
+      await comToken((t) => alterarVotacaoAdmin(t, acao()));
+      await carregar();
+    } catch (erro) {
+      tratarErro(erro);
+    } finally {
+      botao.disabled = false;
+    }
   });
 }
-
-function renderizarPodio(ranking) {
-  if (!elPodio) return;
-
-  const ordemVisual = [
-    { pos: 2, classe: "podio__lugar--2" },
-    { pos: 1, classe: "podio__lugar--1" },
-    { pos: 3, classe: "podio__lugar--3" },
-  ];
-
-  elPodio.innerHTML = ordemVisual
-    .map(({ pos, classe }) => {
-      const item = ranking[pos - 1];
-      if (!item) {
-        return `<li class="podio__lugar ${classe}"><span class="podio__pos">${pos}º</span><span class="podio__nome">—</span><span class="podio__votos"></span></li>`;
-      }
-      const nome = escaparHtml(resolverNome(item));
-      const foto = escaparHtml(resolverFoto(item));
-      const votos = Number(item.votos ?? item.total_votos ?? 0);
-
-      return `
-        <li class="podio__lugar ${classe}">
-          <span class="podio__pos">${pos}º</span>
-          <img class="podio__foto" src="${foto}" alt="${nome}" loading="lazy">
-          <span class="podio__nome">${nome}</span>
-          <span class="podio__votos">${votos} ${votos === 1 ? "voto" : "votos"}</span>
-        </li>
-      `;
-    })
-    .join("");
-
-  aplicarFallbackImagens(elPodio, "img.podio__foto");
+function desarmar(botao) {
+  clearTimeout(botao._t);
+  delete botao.dataset.confirmando;
+  botao.classList.remove("is-confirmando");
+  botao.textContent = botao.dataset.rotulo || botao.textContent;
 }
 
-function renderizarLista(ranking) {
-  if (!elLista) return;
+comConfirmacao(el.btnVotacao, () => ({ votacao_aberta: !estado.votacaoAberta }));
+comConfirmacao(el.btnRevelar, () => ({ resultado_revelado: !estado.resultadoRevelado }));
 
-  if (!ranking.length) {
-    elLista.innerHTML = `<li class="adm-lista__item"><span class="adm-lista__nome">Nenhum voto registrado até o momento.</span></li>`;
-    return;
-  }
-
-  elLista.innerHTML = ranking
-    .map((item, idx) => {
-      const pos = idx + 1;
-      const nome = escaparHtml(resolverNome(item));
-      const foto = escaparHtml(resolverFoto(item));
-      const votos = Number(item.votos ?? item.total_votos ?? 0);
-
-      return `
-        <li class="adm-lista__item">
-          <div class="adm-lista__info">
-            <span class="adm-lista__pos">${pos}º</span>
-            <img class="adm-lista__foto" src="${foto}" alt="${nome}" loading="lazy">
-            <span class="adm-lista__nome">${nome}</span>
-          </div>
-          <span class="adm-lista__votos">${votos} ${votos === 1 ? "voto" : "votos"}</span>
-        </li>
-      `;
-    })
-    .join("");
-
-  aplicarFallbackImagens(elLista, "img.adm-lista__foto");
-}
-
-function normalizarRanking(dados) {
-  const bruto = Array.isArray(dados?.ranking)
-    ? dados.ranking
-    : Array.isArray(dados)
-      ? dados
-      : [];
-
-  return [...bruto].sort(
-    (a, b) =>
-      Number(b?.votos ?? b?.total_votos ?? 0) -
-      Number(a?.votos ?? a?.total_votos ?? 0)
-  );
-}
-
-async function carregarPainel() {
-  if (!tokenAtual) {
-    alternarSessaoUI(false);
-    definirEstado("Aguardando login do administrador.");
-    return;
-  }
-
-  definirEstado("Carregando ranking…");
-
+/* ---------------- login / sair ---------------- */
+el.form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  el.loginErro.textContent = "";
+  const email = el.email.value.trim();
+  const senha = el.senha.value;
+  if (!email || !senha) { el.loginErro.textContent = "Preencha e-mail e senha."; return; }
+  el.entrar.disabled = true;
+  el.entrar.textContent = "Entrando…";
   try {
-    const dados = await obterResultados(tokenAtual);
-    const ranking = normalizarRanking(dados);
-
-    estadoAtual = {
-      votacaoAberta: Boolean(dados?.votacaoAberta ?? dados?.votacao_aberta),
-      resultadoRevelado: Boolean(dados?.resultadoRevelado ?? dados?.resultado_revelado),
-    };
-
-    const total = Number(
-      dados?.total ??
-        ranking.reduce((acc, i) => acc + Number(i?.votos ?? i?.total_votos ?? 0), 0)
-    );
-
-    alternarSessaoUI(true);
-    definirEstado(
-      `Conectado — votação ${estadoAtual.votacaoAberta ? "aberta" : "encerrada"}, resultado ${estadoAtual.resultadoRevelado ? "revelado" : "oculto para o público"}, total de ${total} votos.`
-    );
-    renderizarPodio(ranking);
-    renderizarLista(ranking);
+    gravarSessao(await entrarAdmin(email, senha));
+    el.senha.value = "";
+    await carregar();
   } catch (erro) {
-    console.error("Erro ao carregar painel admin:", erro);
-    tokenAtual = null;
-    sessionStorage.removeItem(STORAGE_TOKEN_KEY);
-    alternarSessaoUI(false);
-    definirEstado(`Falha ao carregar o ranking: ${erro?.message || "verifique a sessão ou o Supabase."}`);
-  }
-}
-
-elFormLogin?.addEventListener("submit", async (evento) => {
-  evento.preventDefault();
-  mostrarErroLogin("");
-
-  const email = elInputEmail?.value?.trim() || "";
-  const senha = elInputSenha?.value || "";
-
-  if (!email || !senha) {
-    mostrarErroLogin("Preencha e-mail e senha.");
-    return;
-  }
-
-  if (elBtnLogin) elBtnLogin.disabled = true;
-  definirEstado("Autenticando…");
-
-  try {
-    const token = await loginAdmin(email, senha);
-    if (!token) throw new Error("Token de sessão não retornado.");
-
-    tokenAtual = token;
-    sessionStorage.setItem(STORAGE_TOKEN_KEY, token);
-    if (elInputSenha) elInputSenha.value = "";
-    await carregarPainel();
-  } catch (erro) {
-    console.error("Erro no login admin:", erro);
-    tokenAtual = null;
-    sessionStorage.removeItem(STORAGE_TOKEN_KEY);
-    alternarSessaoUI(false);
-    mostrarErroLogin(erro?.message || "Não foi possível entrar. Confira e-mail e senha.");
-    definirEstado("Falha na autenticação.");
+    gravarSessao(null);
+    el.loginErro.textContent = erro?.message || "Não foi possível entrar.";
   } finally {
-    if (elBtnLogin) elBtnLogin.disabled = false;
+    el.entrar.disabled = false;
+    el.entrar.textContent = "Entrar";
   }
 });
 
-elBtnAtualizar?.addEventListener("click", () => carregarPainel());
+el.verSenha.addEventListener("click", () => {
+  const mostrar = el.senha.type === "password";
+  el.senha.type = mostrar ? "text" : "password";
+  el.verSenha.textContent = mostrar ? "Ocultar" : "Mostrar";
+  el.verSenha.setAttribute("aria-pressed", String(mostrar));
+});
 
-elBtnAlternarVotacao?.addEventListener("click", async () => {
-  if (!tokenAtual) return;
-  try {
-    await atualizarConfiguracao(tokenAtual, {
-      votacao_aberta: !estadoAtual.votacaoAberta,
-    });
-    await carregarPainel();
-  } catch (erro) {
-    console.error("Erro ao alternar votação:", erro);
-    definirEstado(`Erro ao alterar votação: ${erro?.message || "falha na requisição."}`);
+el.sair.addEventListener("click", () => { gravarSessao(null); mostrarLogin(""); avisar("Você saiu do painel."); });
+el.btnAtualizar.addEventListener("click", () => carregar());
+el.auto.addEventListener("change", iniciarAuto);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && estado) carregar({ silencioso: true }); });
+
+/* =====================================================================
+   MODO TELÃO — revelação passo a passo
+   Passo 0: total de votos. Depois, do último lugar até o 4º, uma por vez
+   (cada nova aparece no topo). Por fim o pódio: 3º, 2º e 1º.
+   Os números ficam congelados ao abrir o telão.
+   ===================================================================== */
+let foto = null;   // ranking congelado
+let passo = 0;
+
+const passosLista = () => Math.max(foto.length - 3, 0);
+const totalPassos = () => 1 + passosLista() + Math.min(foto.length, 3);
+
+function abrirTelao() {
+  if (!estado) return;
+  foto = estado.ranking.map((c) => ({ ...c }));
+  passo = 0;
+  el.telao.hidden = false;
+  document.body.classList.add("com-telao");
+  el.telao.requestFullscreen?.().catch(() => {});
+  desenharTelao();
+  el.tProximo.focus();
+}
+
+function fecharTelao() {
+  el.telao.hidden = true;
+  document.body.classList.remove("com-telao");
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  el.btnTelao.focus();
+}
+
+function cartaoTelao(c, extra = "") {
+  return `<li class="telao__item ${extra}">
+    <span class="telao__pos">${c.pos}º</span>
+    ${imgFoto(c, "telao__foto")}
+    <span class="telao__nome">${esc(c.nome)}</span>
+    <span class="telao__votos">${fmtVotos(c.votos)}</span>
+  </li>`;
+}
+
+function desenharTelao() {
+  const total = foto.reduce((s, c) => s + c.votos, 0);
+  const nLista = passosLista();
+  const fim = passo >= totalPassos() - 1;
+
+  if (passo === 0) {
+    el.palco.innerHTML = `<div class="telao__intro">
+      <p>Total de votos do público</p>
+      <b>${total.toLocaleString("pt-BR")}</b>
+      <p>${foto.length} candidatas</p>
+    </div>`;
+  } else if (passo <= nLista) {
+    // Do último lugar para cima: a mais recente fica no topo
+    const reveladas = foto.slice(foto.length - passo);
+    el.palco.innerHTML = `<ol class="telao__lista">${reveladas.map((c, i) => cartaoTelao(c, i === 0 ? "is-nova" : "")).join("")}</ol>`;
+  } else {
+    const noPodio = passo - nLista;               // 1 = 3º, 2 = 2º, 3 = 1º
+    const top = foto.slice(0, 3);
+    const visivel = (lugar) => lugar > top.length - noPodio;
+    el.palco.innerHTML = `<ol class="telao__podio">${[1, 0, 2].map((i) => {
+      const c = top[i];
+      if (!c) return `<li class="telao__degrau telao__degrau--${i + 1} is-vazio"></li>`;
+      const mostra = visivel(i + 1);
+      const nova = mostra && i + 1 === top.length - noPodio + 1;
+      return `<li class="telao__degrau telao__degrau--${i + 1}${mostra ? "" : " is-oculto"}${nova ? " is-nova" : ""}">
+        ${mostra ? `${imgFoto(c, "telao__foto")}<span class="telao__nome">${esc(c.nome)}</span><span class="telao__votos">${fmtVotos(c.votos)}</span>` : `<span class="telao__misterio">?</span>`}
+        <span class="telao__base">${mostra ? c.pos : i + 1}º</span>
+      </li>`;
+    }).join("")}</ol>`;
   }
+
+  el.tVoltar.disabled = passo === 0;
+  el.tProximo.disabled = fim;
+  el.tProximo.textContent = fim ? "Fim" : passo === nLista ? "Revelar pódio ›" : "Revelar ›";
+  el.tDica.textContent = fim ? "Parabéns à campeã!" : `Passo ${passo + 1} de ${totalPassos()} · Espaço ou → para revelar`;
+}
+
+el.btnTelao.addEventListener("click", abrirTelao);
+el.tProximo.addEventListener("click", () => { if (passo < totalPassos() - 1) { passo++; desenharTelao(); } });
+el.tVoltar.addEventListener("click", () => { if (passo > 0) { passo--; desenharTelao(); } });
+el.tSair.addEventListener("click", fecharTelao);
+document.addEventListener("keydown", (e) => {
+  if (el.telao.hidden) return;
+  if (e.key === "Escape") fecharTelao();
+  else if (e.key === " " || e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); el.tProximo.click(); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); el.tVoltar.click(); }
 });
 
-elBtnAlternarResultado?.addEventListener("click", async () => {
-  if (!tokenAtual) return;
-  try {
-    await atualizarConfiguracao(tokenAtual, {
-      resultado_revelado: !estadoAtual.resultadoRevelado,
-    });
-    await carregarPainel();
-  } catch (erro) {
-    console.error("Erro ao alternar resultado:", erro);
-    definirEstado(`Erro ao alterar resultado: ${erro?.message || "falha na requisição."}`);
-  }
-});
-
-elBtnSair?.addEventListener("click", () => {
-  tokenAtual = null;
-  sessionStorage.removeItem(STORAGE_TOKEN_KEY);
-  alternarSessaoUI(false);
-  renderizarPodio([]);
-  renderizarLista([]);
-  definirEstado("Sessão encerrada.");
-});
-
-if (tokenAtual) {
-  carregarPainel();
+/* ---------------- início ---------------- */
+if (!temBackend()) {
+  mostrarLogin("");
+  avisar("O Supabase não está configurado em js/config.js.", "erro");
+} else if (sessao) {
+  carregar();
 } else {
-  alternarSessaoUI(false);
-  definirEstado("Aguardando login do administrador.");
+  mostrarLogin("");
 }

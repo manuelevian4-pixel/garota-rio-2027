@@ -70,6 +70,65 @@ export async function loginAdmin(email, password) {
   return dados.access_token;
 }
 
+/* ---------------------------------------------------------------------
+   SESSÃO DO ADMINISTRADOR (painel)
+   O login do Supabase vale ~1 hora. A sessão guarda também o
+   refresh_token para renovar sozinha, sem derrubar o painel no evento.
+   --------------------------------------------------------------------- */
+async function pedirToken(tipo, corpo) {
+  if (!temBackend()) throw new VotacaoIndisponivelError();
+  let resp;
+  try {
+    resp = await fetch(`${urlBase()}/auth/v1/token?grant_type=${tipo}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: chavePublica() },
+      body: JSON.stringify(corpo),
+    });
+  } catch {
+    throw new VotoRecusadoError("Sem conexão com o servidor. Confira a internet.");
+  }
+  const dados = await resp.json().catch(() => ({}));
+  if (!resp.ok || !dados.access_token) {
+    const msg = dados.error_description || dados.msg || "";
+    throw new VotoRecusadoError(
+      tipo === "password" && /invalid/i.test(msg) ? "E-mail ou senha incorretos." : (msg || "Não foi possível entrar."),
+      "LOGIN"
+    );
+  }
+  return {
+    accessToken: dados.access_token,
+    refreshToken: dados.refresh_token,
+    expiraEm: Date.now() + (Number(dados.expires_in) || 3600) * 1000,
+    email: dados.user?.email || "",
+  };
+}
+
+export const entrarAdmin = (email, senha) => pedirToken("password", { email, password: senha });
+export const renovarSessaoAdmin = (refreshToken) => pedirToken("refresh_token", { refresh_token: refreshToken });
+
+/* Ranking + estado da votação. O servidor só responde se a conta
+   estiver na lista de administradores (função painel_admin). */
+export async function obterPainelAdmin(token) {
+  if (!temBackend()) throw new VotacaoIndisponivelError();
+  try {
+    return await chamarRpc("painel_admin", {}, token);
+  } catch (erro) {
+    if (erro.codigo === "42501") throw new VotoRecusadoError("Esta conta não tem permissão para ver o painel.", "SEM_PERMISSAO");
+    if (erro.codigo === "PGRST202") throw new VotoRecusadoError("O painel ainda não foi liberado no Supabase (falta rodar supabase/admin-seguro.sql).", "SEM_FUNCAO");
+    throw erro;
+  }
+}
+
+/* Igual a atualizarConfiguracao, mas avisa quando o banco recusou
+   (sem permissão, o Supabase responde 200 com lista vazia). */
+export async function alterarVotacaoAdmin(token, campos) {
+  const linhas = await atualizarConfiguracao(token, campos);
+  if (!Array.isArray(linhas) || linhas.length === 0) {
+    throw new VotoRecusadoError("O servidor não aceitou a alteração. Esta conta tem permissão de administrador?", "SEM_PERMISSAO");
+  }
+  return linhas[0];
+}
+
 /* Atualiza o estado da votação (aberta/encerrada e revelada) */
 export async function atualizarConfiguracao(token, campos) {
   if (!temBackend()) throw new VotacaoIndisponivelError();

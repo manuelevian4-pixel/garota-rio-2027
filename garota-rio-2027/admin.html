@@ -11,61 +11,103 @@
   <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
-  <!-- Área administrativa: NÃO tem link no site público.
-       Os resultados só aparecem com o backend ativo e com login do administrador. -->
+  <!-- Área administrativa. Só abre com login de uma conta que esteja na
+       lista de administradores do Supabase (tabela "administradores"). -->
   <header class="adm-topo wrap">
     <img src="assets/img/logo-garota-rio.png" alt="Garota Rio" width="640" height="466">
-    <div>
+    <div class="adm-topo__titulo">
       <p class="sobretitulo">Área restrita</p>
       <h1>Painel administrativo</h1>
+    </div>
+    <div class="adm-conta" id="conta" hidden>
+      <span id="conta-nome"></span>
+      <button type="button" class="adm-link" id="btn-sair">Sair</button>
     </div>
   </header>
 
   <main class="wrap adm">
-    <section class="adm-estado" id="estado" aria-live="polite">
-      <h2>Situação do sistema</h2>
-      <p id="estado-texto">Verificando…</p>
-    </section>
+    <p class="adm-aviso" id="aviso" role="status" aria-live="polite"></p>
 
+    <!-- LOGIN ------------------------------------------------------------ -->
     <section class="adm-login" id="login-box" aria-labelledby="login-titulo">
-      <h2 id="login-titulo" class="adm-sec">Login do administrador</h2>
-      <form id="form-login-admin" class="adm-form">
+      <h2 id="login-titulo" class="adm-sec">Entrar</h2>
+      <p class="adm-nota">Use o e-mail e a senha que a organização criou para você. Cada pessoa tem o próprio acesso.</p>
+      <form id="form-login" class="adm-form" novalidate>
         <label for="admin-email">E-mail</label>
-        <input id="admin-email" name="email" type="email" autocomplete="username" required placeholder="admin@exemplo.com">
-
+        <input id="admin-email" name="email" type="email" autocomplete="username" required>
         <label for="admin-senha">Senha</label>
-        <input id="admin-senha" name="password" type="password" autocomplete="current-password" required placeholder="Sua senha">
-
-        <button type="submit" id="btn-login-admin">Entrar</button>
-        <p id="login-erro" class="adm-erro" role="alert" aria-live="polite"></p>
+        <div class="adm-senha">
+          <input id="admin-senha" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" class="adm-link" id="btn-ver-senha" aria-pressed="false">Mostrar</button>
+        </div>
+        <button type="submit" class="adm-btn adm-btn--ouro" id="btn-entrar">Entrar</button>
+        <p id="login-erro" class="adm-erro" role="alert"></p>
       </form>
     </section>
 
-    <section class="adm-controles" id="controles-box" hidden aria-labelledby="controles-titulo">
-      <h2 id="controles-titulo" class="adm-sec">Controles da votação</h2>
-      <div class="adm-acoes">
-        <button type="button" id="btn-alternar-votacao">Alternar votação</button>
-        <button type="button" id="btn-alternar-resultado">Revelar / ocultar resultado</button>
-        <button type="button" id="btn-atualizar-ranking">Atualizar agora</button>
-        <button type="button" id="btn-sair-admin">Sair</button>
-      </div>
-    </section>
+    <!-- PAINEL ----------------------------------------------------------- -->
+    <div class="adm-painel" id="painel" hidden>
+      <section class="adm-resumo" aria-label="Resumo da votação">
+        <div class="adm-cartao adm-cartao--total">
+          <span class="adm-cartao__rot">Total de votos</span>
+          <b class="adm-cartao__num" id="r-total">0</b>
+        </div>
+        <div class="adm-cartao">
+          <span class="adm-cartao__rot">Liderando</span>
+          <b class="adm-cartao__txt" id="r-lider">—</b>
+          <span class="adm-cartao__sub" id="r-vantagem"></span>
+        </div>
+        <div class="adm-cartao">
+          <span class="adm-cartao__rot">Votação</span>
+          <b class="adm-cartao__txt" id="r-votacao">—</b>
+          <span class="adm-cartao__sub" id="r-revelado"></span>
+        </div>
+      </section>
 
-    <section aria-labelledby="podio-titulo">
-      <h2 id="podio-titulo" class="adm-sec">Ranking</h2>
-      <ol class="podio" id="podio">
-        <li class="podio__lugar podio__lugar--2"><span class="podio__pos">2º</span><span class="podio__nome">—</span><span class="podio__votos"></span></li>
-        <li class="podio__lugar podio__lugar--1"><span class="podio__pos">1º</span><span class="podio__nome">—</span><span class="podio__votos"></span></li>
-        <li class="podio__lugar podio__lugar--3"><span class="podio__pos">3º</span><span class="podio__nome">—</span><span class="podio__votos"></span></li>
-      </ol>
-      <p class="adm-nota">Os resultados ficam ocultos para o público durante toda a votação. Só aparecem aqui, para a organização.</p>
-    </section>
+      <section class="adm-controles" aria-labelledby="controles-titulo">
+        <h2 id="controles-titulo" class="adm-sec">Controles</h2>
+        <div class="adm-acoes">
+          <button type="button" class="adm-btn adm-btn--ouro" id="btn-votacao">Abrir votação</button>
+          <button type="button" class="adm-btn" id="btn-revelar">Revelar resultado</button>
+          <button type="button" class="adm-btn" id="btn-telao">Modo telão</button>
+          <button type="button" class="adm-btn adm-btn--leve" id="btn-atualizar">Atualizar agora</button>
+        </div>
+        <p class="adm-atualizacao">
+          <label class="adm-auto"><input type="checkbox" id="auto" checked> Atualizar sozinho a cada 10 s</label>
+          <span id="atualizado-em"></span>
+        </p>
+      </section>
 
-    <section aria-labelledby="lista-titulo">
-      <h2 id="lista-titulo" class="adm-sec">Todas as candidatas</h2>
-      <ol class="adm-lista" id="lista"></ol>
-    </section>
+      <section aria-labelledby="podio-titulo">
+        <h2 id="podio-titulo" class="adm-sec">Pódio</h2>
+        <ol class="podio" id="podio"></ol>
+      </section>
+
+      <section aria-labelledby="lista-titulo">
+        <h2 id="lista-titulo" class="adm-sec">Ranking completo</h2>
+        <ol class="adm-lista" id="lista"></ol>
+        <p class="adm-nota">Os resultados ficam ocultos para o público. Só quem está logado aqui vê os números.</p>
+      </section>
+    </div>
   </main>
+
+  <!-- MODO TELÃO: revelação estilo Kahoot (de baixo para cima, pódio no fim) -->
+  <div class="telao" id="telao" hidden role="dialog" aria-modal="true" aria-label="Revelação do resultado">
+    <div class="telao__topo">
+      <img src="assets/img/logo-garota-rio.png" alt="" width="640" height="466">
+      <div>
+        <p class="telao__sobre">Resultado da votação do público</p>
+        <p class="telao__titulo">Garota Rio <b>2027</b></p>
+      </div>
+    </div>
+    <div class="telao__palco" id="telao-palco" aria-live="polite"></div>
+    <div class="telao__barra">
+      <button type="button" class="adm-btn adm-btn--leve" id="telao-voltar">‹ Voltar</button>
+      <span class="telao__dica" id="telao-dica">Espaço ou → para revelar</span>
+      <button type="button" class="adm-btn adm-btn--ouro" id="telao-proximo">Revelar ›</button>
+      <button type="button" class="adm-btn adm-btn--leve" id="telao-sair">Sair (Esc)</button>
+    </div>
+  </div>
 
   <script type="module" src="js/admin.js"></script>
 </body>

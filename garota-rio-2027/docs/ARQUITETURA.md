@@ -173,3 +173,33 @@ Novos: `admin.html`, `vercel.json`, `css/identificacao.css`, `css/admin.css`, `j
 Alterados: `index.html`, `css/base.css`, `css/voto.css`, `js/config.js`, `js/main.js`,
 `js/services/api.js`, `js/components/carrossel.js`, `js/components/confirmacaoVoto.js`, este documento.
 Cadastro (`js/data/candidatas.js`): ganhou os campos `idade` e `altura`.
+
+---
+
+# Etapa 3 — Login individual e ranking do painel (dez/2026)
+
+## Quem entra no painel
+
+Cada pessoa da organização tem **o próprio e-mail e senha** (Supabase Auth).
+Ter uma conta não basta: só entra quem está na tabela **`administradores`**.
+
+1. Rode **uma vez** `supabase/admin-seguro.sql` no SQL Editor do Supabase.
+2. Para cada pessoa: *Authentication → Users → Add user* (marque *Auto Confirm User*)
+   e depois rode `supabase/adicionar-admin.sql` com o e-mail e o nome dela.
+3. Em *Authentication → Sign In / Providers*, desligue **Allow new users to sign up**.
+
+O servidor confere a permissão em tudo: ver o ranking (`painel_admin()`),
+abrir/encerrar a votação e revelar o resultado (regra na tabela `configuracao`).
+A antiga `obter_resultados_admin()` não pode mais ser chamada direto pelo site.
+
+## Painel
+
+- A sessão renova sozinha (o login do Supabase vence em 1 hora).
+- Ranking com empate dividindo a posição, porcentagem, barra e quantos votos faltam
+  para passar a colocada de cima. Candidatas sem voto também aparecem.
+- Atualiza sozinho a cada 10 s. Abrir/encerrar e revelar pedem um segundo clique.
+- **Modo telão:** total de votos → do último lugar até o 4º → pódio (3º, 2º, 1º).
+  Espaço ou → avança, ← volta, Esc sai. Os números ficam congelados ao abrir.
+
+Arquivos: novos `supabase/admin-seguro.sql`, `supabase/adicionar-admin.sql`;
+alterados `admin.html`, `css/admin.css`, `js/admin.js`, `js/services/api.js` (só funções novas).
