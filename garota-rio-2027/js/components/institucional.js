@@ -29,7 +29,7 @@ if (listaPremios) {
   listaPremios.innerHTML = ordem.map((p) => `<li class="premio premio--${p.lugar}">
       <span class="premio__medalha">${ILUSTRACOES["medalha" + p.lugar] || ""}</span>
       <span class="premio__lugar">${p.lugar}º lugar</span>
-      <span class="premio__desc">Prêmio em dinheiro + brindes</span>
+      <span class="premio__desc">Prêmio em dinheiro</span>
     </li>`).join("");
 }
 

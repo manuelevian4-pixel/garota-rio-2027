@@ -6,7 +6,7 @@
 
 /* PREMIAÇÕES
    O site mostra só que o 1º, o 2º e o 3º lugar ganham prêmio em
-   dinheiro + brindes. Os valores NÃO ficam neste arquivo, porque
+   dinheiro . Os valores NÃO ficam neste arquivo, porque
    qualquer pessoa consegue abrir os arquivos .js do site. */
 export const premios = [{ lugar: 1 }, { lugar: 2 }, { lugar: 3 }];
 
