@@ -48,3 +48,45 @@ body.sem-rolagem { overflow: hidden; }
 /* Estados extras da confirmação */
 .voto--info .voto__icone { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; border: 2px solid var(--gold-light); color: var(--gold-light); }
 .voto__teste { margin: 0; padding: 6px 10px; border-radius: 10px; font-size: 12.5px; color: #f3c27f; border: 1px dashed rgba(224,160,90,.6); max-width: 20em; }
+
+/* ===== Seção da organização — estilo editorial ===== */
+.orged { padding: clamp(56px, 8vw, 96px) clamp(12px, 3vw, 40px) 0; }
+.orged__palco {
+  position: relative; max-width: 1240px; margin: 0 auto; height: clamp(560px, 62vw, 760px);
+  overflow: hidden; border-radius: var(--radius); border: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 2px, transparent 2px 6px),
+    radial-gradient(70% 60% at 50% 45%, rgba(47,127,224,.35), transparent 70%),
+    linear-gradient(180deg, var(--navy-2), var(--navy-deep));
+}
+.orged__canto { position: absolute; z-index: 3; font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-soft); }
+.orged__canto--te { top: 22px; left: 26px; }
+.orged__canto--tc { top: 22px; left: 50%; transform: translateX(-50%); }
+.orged__canto--td { top: 22px; right: 26px; }
+.orged__canto--be { bottom: 20px; left: 26px; }
+.orged__canto--bd { bottom: 20px; right: 26px; }
+.orged__luz { position: absolute; z-index: 1; left: 50%; bottom: -10%; width: 70%; aspect-ratio: 1.4; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(110,170,255,.38), rgba(47,127,224,.16) 55%, transparent 78%); }
+.orged__curvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; }
+.orged__foto { position: absolute; z-index: 2; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: min(66%, 760px); height: auto; filter: drop-shadow(0 24px 40px rgba(0,0,0,.55)); }
+.orged__frase1 { position: absolute; z-index: 3; top: 64px; left: 26px; max-width: 9.5em; margin: 0;
+  font: 500 clamp(22px, 2.6vw, 34px)/1.15 var(--font-text); color: var(--ink); }
+.orged__frase1 mark { padding: 0 .25em; background: var(--gold-grad); color: var(--navy-deep); font-family: var(--font-title); font-weight: 700; }
+.orged__frase2 { position: absolute; z-index: 3; right: 26px; bottom: 56px; max-width: 11em; text-align: left; }
+.orged__frase2 p { margin: 0 0 16px; font: 400 clamp(20px, 2.2vw, 28px)/1.3 var(--font-text); color: var(--ink); }
+.orged__frase2 span, .orged__frase2 b { display: inline; border-bottom: 1.5px solid var(--gold); }
+.orged__frase2 b { color: var(--gold-light); }
+.orged__zap { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 999px;
+  background: var(--gold-grad); color: var(--navy-deep); font-weight: 700; font-size: 15px; text-decoration: none; }
+.orged__zap[hidden] { display: none; }
+@media (max-width: 760px) {
+  .orged__palco { height: auto; display: flex; flex-direction: column; padding: 54px 18px 48px; }
+  .orged__canto--tc { display: none; }
+  .orged__canto--te, .orged__canto--be { left: 18px; }
+  .orged__canto--td, .orged__canto--bd { right: 18px; }
+  .orged__frase1 { position: relative; top: auto; left: auto; max-width: none; font-size: 26px; }
+  .orged__luz { width: 120%; bottom: 10%; }
+  .orged__foto { position: relative; left: auto; transform: none; width: 100%; margin-top: 24px; }
+  .orged__frase2 { position: relative; right: auto; bottom: auto; max-width: none; margin-top: 18px; }
+}
