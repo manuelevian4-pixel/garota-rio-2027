@@ -17,7 +17,7 @@ export function validarEndereco(texto) {
 
   // Sem protocolo? Exige https explícito para evitar engano.
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(bruto)) {
-    return { ok: false, erro: "(https://garota-rio-2027-garota-rio-2027.vercel.app)." };
+    return { ok: false, erro: "(https://garota-rio-2027-garota-rio-2027-adf.vercel.app,)." };
   }
 
   let u;
