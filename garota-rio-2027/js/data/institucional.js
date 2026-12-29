@@ -18,6 +18,7 @@ export const brindes = [
   { nome: "Perfumes",           foto: "assets/img/perfumes.png" },
   { nome: "Hidratantes",        foto: "assets/img/hidratandes.png" },
   { nome: "Brindes",            foto: "assets/img/brindes.png" },
+   { nome: "maquiagens",        foto: "assets/img/maquiagens.png" },
 ];
 
 /* ORGANIZADORAS (5)
