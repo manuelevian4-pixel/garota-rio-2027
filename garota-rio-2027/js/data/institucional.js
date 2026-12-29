@@ -27,8 +27,8 @@ export const brindes = [
    foto     → caminho da foto (ex.: "assets/organizacao/nome.jpg") ou null
    Quem estiver com o nome vazio NÃO aparece no site. */
 export const organizadoras = [
-  { nome: "NOME 1", whatsapp: "98900000000", foto: "assets/img/org-1.jpg" },
-  { nome: "NOME 2", whatsapp: "", foto: "assets/img/org-2.jpg" },
+  { nome: "Tatiana 1", whatsapp: "98900000000", foto: "assets/img/org-1.jpg" },
+  { nome: "Julia 2", whatsapp: "", foto: "assets/img/org-2.jpg" },
   { nome: "NOME 3", whatsapp: "", foto: "assets/img/org-3.jpg" },
   { nome: "NOME 4", whatsapp: "", foto: "assets/img/org-4.jpg" },
   { nome: "NOME 5", whatsapp: "", foto: "assets/img/org-5.jpg" },
