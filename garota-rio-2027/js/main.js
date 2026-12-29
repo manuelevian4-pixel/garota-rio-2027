@@ -67,12 +67,6 @@ atualizarStatus();
 /* Aviso de modo de teste (sem backend) */
 document.getElementById("aviso-teste").hidden = !emModoTeste();
 
-/* Aviso honesto enquanto o cadastro oficial não estiver completo */
-if (candidatas.some((c) => !c.fotoPrincipal)) {
-  const aviso = document.getElementById("aviso-dados");
-  aviso.textContent = "Cartões de exemplo. Nomes e fotos oficiais das candidatas serão publicados em breve.";
-  aviso.hidden = false;
-}
 
 criarPatrocinadores({
   trilho: document.getElementById("patro-trilho"),

@@ -1,0 +1,97 @@
+/* Seção institucional: sobre, premiações, compromisso e organização.
+   Usa só os tokens do site (azul-marinho + dourado). */
+.inst { padding: clamp(56px, 8vw, 96px) 0 0; }
+.inst h2 { margin-bottom: 14px; }
+.inst h3 { margin: 0 0 14px; font: 600 15px/1.3 var(--font-title); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.inst p { color: var(--ink-soft); max-width: 62ch; }
+.inst__cabeca { text-align: center; margin-bottom: 34px; }
+.inst__cabeca .sobretitulo { justify-content: center; }
+.inst__cabeca .sobretitulo::after { content: ""; width: 34px; height: 1px; background: var(--gold); }
+.inst__cabeca p { margin-inline: auto; }
+
+/* Sobre */
+.inst__sobre { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.inst__lead { margin: 0 0 18px; font: 500 clamp(18px, 2vw, 22px)/1.4 var(--font-title); color: var(--gold-light) !important; }
+.inst__objetivos { padding: clamp(22px, 3vw, 34px); border-radius: var(--radius); border: 1px solid var(--line);
+  background: radial-gradient(420px 260px at 100% 0%, rgba(47,127,224,.22), transparent 70%), rgba(10,34,80,.45);
+  box-shadow: 0 24px 50px rgba(0,0,0,.3); }
+.inst__objetivos ul, .inst__metas { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.inst__objetivos li, .inst__metas li { position: relative; padding-left: 26px; line-height: 1.45; }
+.inst__objetivos li::before, .inst__metas li::before { content: ""; position: absolute; left: 2px; top: .45em; width: 9px; height: 9px;
+  transform: rotate(45deg); background: var(--gold-grad); box-shadow: 0 0 10px rgba(212,166,74,.5); }
+
+/* Premiações — sem valores, foco no reconhecimento */
+.premios-topo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(20px, 4vw, 56px); align-items: center; margin-bottom: 30px; }
+.premios-topo__img { width: min(100%, 300px); height: auto; justify-self: center; filter: drop-shadow(0 20px 40px rgba(0,0,0,.4)); animation: flutua 6s ease-in-out infinite; }
+.premio-dinheiro { display: inline-flex; align-items: center; gap: 14px; margin-top: 8px; padding: 10px 22px 10px 10px; border-radius: 999px;
+  border: 1px solid var(--gold); background: linear-gradient(90deg, rgba(212,166,74,.22), rgba(10,34,80,.5)); box-shadow: 0 0 30px rgba(212,166,74,.2); }
+.premio-dinheiro img { width: 64px; height: 64px; flex: none; }
+.premio-dinheiro b { display: block; font: 700 clamp(18px, 2.2vw, 22px)/1.2 var(--font-title); background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.premio-dinheiro span { font-size: 14px; color: var(--ink-soft); }
+
+.premios { list-style: none; margin: 0 auto; padding: 0; max-width: 860px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: clamp(10px, 2vw, 20px); }
+.premio { display: grid; justify-items: center; gap: 4px; padding: 18px 12px 20px; text-align: center; border-radius: var(--radius) var(--radius) 10px 10px;
+  border: 1px solid var(--line); background: linear-gradient(180deg, rgba(212,166,74,.14), rgba(10,34,80,.55)); }
+.premio--1 { padding-block: 26px 28px; border-color: var(--gold-light); box-shadow: 0 0 46px rgba(212,166,74,.28); }
+.premio__medalha { width: 72px; height: 72px; }
+.premio--1 .premio__medalha { width: 92px; height: 92px; }
+.premio__lugar { font: 700 clamp(17px, 2vw, 22px)/1.1 var(--font-title); color: var(--ink); }
+.premio__desc { font-size: 13.5px; color: var(--ink-soft); }
+.premios__aviso { margin: 14px auto 0; text-align: center; font-size: 13.5px; font-style: italic; color: var(--gold-light) !important; }
+.premios__aviso[hidden] { display: none; }
+
+.brindes { margin: 34px auto 0; max-width: 860px; text-align: center; }
+.brindes__titulo { margin: 0 auto 14px; font: 600 15px/1.3 var(--font-title) !important; letter-spacing: .12em; text-transform: uppercase; color: var(--gold) !important; }
+.brindes__lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2vw, 18px); }
+.brinde { display: grid; justify-items: center; gap: 6px; padding: 14px 10px 16px; border-radius: var(--radius); border: 1px solid rgba(184,195,217,.2);
+  background: radial-gradient(160px 120px at 50% 30%, rgba(47,127,224,.25), transparent 70%), rgba(10,34,80,.45); transition: transform .3s var(--ease), border-color .3s; }
+.brinde:hover { transform: translateY(-4px); border-color: var(--line); }
+.brinde img { width: clamp(76px, 10vw, 104px); height: auto; }
+.brinde span { font-weight: 600; font-size: 15px; }
+.brindes__nota { margin: 12px auto 0; font-size: 13px; }
+@keyframes flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .premios-topo__img { animation: none; } }
+
+/* Compromisso */
+.inst__comp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.inst__comp-foto { min-height: 420px; height: 100%; border-radius: var(--radius); border: 1px solid var(--line);
+  background: linear-gradient(0deg, rgba(3,12,32,.55), transparent 45%), url("../assets/img/parati.jpg") 40% center / cover;
+  box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+.inst__comp-texto h3 { margin-top: 24px; }
+.inst__frase { margin: 26px 0 0; padding-left: 18px; border-left: 2px solid var(--gold); font: 500 clamp(17px, 1.9vw, 21px)/1.45 var(--font-title); color: var(--gold-light) !important; }
+
+/* Organização */
+.orgs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 220px)); justify-content: center; gap: 16px; }
+.org { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 24px 16px; text-align: center; border-radius: var(--radius);
+  border: 1px solid rgba(184,195,217,.2); background: rgba(10,34,80,.45); transition: border-color .25s; }
+.org:hover { border-color: var(--line); }
+.org__foto { width: 96px; height: 96px; margin-bottom: 6px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  border: 2px solid var(--gold-light); background: linear-gradient(160deg, var(--navy-2), var(--navy-deep)); box-shadow: 0 0 24px rgba(212,166,74,.25); }
+.org__foto img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.org__foto span { font: 700 32px/1 var(--font-title); background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.org__nome { margin: 0; font-weight: 600; color: var(--ink) !important; overflow-wrap: anywhere; }
+.org__papel { margin: 0; font-size: 13px; }
+.org__zap { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  border: 1.5px solid var(--gold); color: var(--ink); text-decoration: none; font-size: 14.5px; font-weight: 500; transition: background .25s, color .25s; }
+.org__zap:hover { background: var(--gold); color: var(--navy-deep); }
+.org__zap svg { width: 18px; height: 18px; fill: currentColor; }
+.org__breve { grid-column: 1 / -1; text-align: center; color: var(--ink-soft); padding: 20px; border: 1px dashed rgba(184,195,217,.3); border-radius: var(--radius); }
+
+@media (max-width: 860px) {
+  .inst__sobre, .inst__comp { grid-template-columns: minmax(0, 1fr); }
+  .inst__comp-foto { min-height: 240px; }
+}
+@media (max-width: 760px) {
+  .premios-topo { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .premios-topo .sobretitulo { justify-content: center; }
+  .premios-topo p { margin-inline: auto; }
+  .premios-topo__img { width: 200px; grid-row: 1; }
+}
+@media (max-width: 560px) {
+  .premio { padding: 14px 6px 16px; }
+  .premio--1 { padding-block: 20px; }
+  .premio__medalha { width: 54px; height: 54px; }
+  .premio--1 .premio__medalha { width: 68px; height: 68px; }
+  .premio__desc { font-size: 12px; }
+  .brinde span { font-size: 13px; }
+}
