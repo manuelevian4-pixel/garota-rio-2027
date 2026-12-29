@@ -27,11 +27,11 @@ export const brindes = [
    foto     → caminho da foto (ex.: "assets/organizacao/nome.jpg") ou null
    Quem estiver com o nome vazio NÃO aparece no site. */
 export const organizadoras = [
-  { nome: "", whatsapp: "", foto: null },
-  { nome: "", whatsapp: "", foto: null },
-  { nome: "", whatsapp: "", foto: null },
-  { nome: "", whatsapp: "", foto: null },
-  { nome: "", whatsapp: "", foto: null },
+  { nome: "NOME 1", whatsapp: "98900000000", foto: "assets/img/org-1.jpg" },
+  { nome: "NOME 2", whatsapp: "", foto: "assets/img/org-2.jpg" },
+  { nome: "NOME 3", whatsapp: "", foto: "assets/img/org-3.jpg" },
+  { nome: "NOME 4", whatsapp: "", foto: "assets/img/org-4.jpg" },
+  { nome: "NOME 5", whatsapp: "", foto: "assets/img/org-5.jpg" },
 ];
 
 /* Mensagem que já vem escrita quando a pessoa abre o WhatsApp */

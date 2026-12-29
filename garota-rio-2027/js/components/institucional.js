@@ -47,34 +47,68 @@ if (listaBrindes) {
   }).join("");
 }
 
-/* Organizadoras: só aparecem as que já têm nome */
-const grade = document.getElementById("org-lista");
-if (grade) {
-  const preenchidas = organizadoras.filter((o) => o.nome && o.nome.trim());
-  const iniciais = (nome) => nome.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
+/* Organizadoras: carrossel 3D (cartão do meio em destaque) */
+const palco = document.getElementById("orgc");
+if (palco) {
+  const lista = organizadoras.filter((o) => (o.nome && o.nome.trim()) || o.foto);
+  const atual = document.getElementById("orgc-atual");
+  const pontos = document.getElementById("orgc-pontos");
   const linkZap = (numero) => {
     let n = String(numero || "").replace(/\D/g, "");
     if (!n) return "";
     if (n.length <= 11) n = `55${n}`;
     return `https://wa.me/${n}?text=${encodeURIComponent(MENSAGEM_WHATSAPP)}`;
   };
+  let ativo = Math.floor(lista.length / 2);
 
-  if (!preenchidas.length) {
-    grade.innerHTML = `<li class="org__breve">Em breve, os contatos da organização.</li>`;
-  } else {
-    grade.innerHTML = preenchidas.map((o) => {
-      const zap = linkZap(o.whatsapp);
-      const foto = o.foto
-        ? `<img src="${esc(o.foto)}" alt="" loading="lazy">`
-        : `<span aria-hidden="true">${esc(iniciais(o.nome))}</span>`;
-      return `<li class="org">
-        <div class="org__foto">${foto}</div>
-        <p class="org__nome">${esc(o.nome.trim())}</p>
-        <p class="org__papel">Organização</p>
-        ${zap ? `<a class="org__zap" href="${esc(zap)}" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a15 15 0 0 1-1.5-.6 11.9 11.9 0 0 1-4.6-4c-.3-.5-.9-1.3-.9-2.6 0-1.2.6-1.8.9-2.1.2-.2.5-.3.6-.3h.5c.2 0 .4 0 .6.4l.8 1.9c.1.1.1.3 0 .5l-.3.4-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.2.5.1.6 0l.8-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3 0 .2 0 .7-.2 1.2Z"/></svg>
-          Falar no WhatsApp</a>` : ""}
-      </li>`;
-    }).join("");
-  }
+  palco.innerHTML = lista.map((o, i) => {
+    const zap = linkZap(o.whatsapp);
+    return `<article class="orgc__card" data-i="${i}">
+      ${o.foto ? `<img src="${esc(o.foto)}" alt="${esc(o.nome || "Organizadora")}" loading="lazy">` : ""}
+      <div class="orgc__info">
+        <span class="orgc__papel">Organização</span>
+        <h3>${esc((o.nome || "").trim())}</h3>
+        ${zap ? `<a class="orgc__zap" href="${esc(zap)}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ""}
+      </div>
+    </article>`;
+  }).join("");
+  pontos.innerHTML = lista.map(() => "<i></i>").join("");
+  const cards = [...palco.children];
+
+  const mostrar = (i) => {
+    ativo = (i + lista.length) % lista.length;
+    cards.forEach((c, j) => {
+      let d = j - ativo;
+      if (d > lista.length / 2) d -= lista.length;
+      if (d < -lista.length / 2) d += lista.length;
+      const a = Math.abs(d);
+      c.style.setProperty("--d", d);
+      c.style.setProperty("--a", a);
+      c.classList.toggle("is-ativo", d === 0);
+      c.style.zIndex = String(10 - a);
+      c.style.opacity = a > 2 ? "0" : "1";
+      c.setAttribute("aria-hidden", d === 0 ? "false" : "true");
+    });
+    [...pontos.children].forEach((p, j) => p.classList.toggle("is-on", j === ativo));
+    atual.textContent = (lista[ativo].nome || "").trim() || "Organização";
+  };
+
+  document.querySelector('[data-orgc="anterior"]').addEventListener("click", () => mostrar(ativo - 1));
+  document.querySelector('[data-orgc="proxima"]').addEventListener("click", () => mostrar(ativo + 1));
+  cards.forEach((c) => c.addEventListener("click", (e) => {
+    const i = Number(c.dataset.i);
+    if (i !== ativo) { e.preventDefault(); mostrar(i); }
+  }));
+  palco.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") mostrar(ativo - 1);
+    if (e.key === "ArrowRight") mostrar(ativo + 1);
+  });
+  let x0 = null;
+  palco.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
+  palco.addEventListener("pointerup", (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) mostrar(ativo + (dx < 0 ? 1 : -1));
+  });
+  mostrar(ativo);
 }
