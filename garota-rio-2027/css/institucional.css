@@ -95,3 +95,8 @@
   .premio__desc { font-size: 12px; }
   .brinde span { font-size: 13px; }
 }
+/* Brindes com foto do produto */
+.brindes__lista { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.brinde--foto { padding: 10px 10px 14px; }
+.brinde--foto .brinde__img { width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--navy-2); }
+.brinde--foto .brinde__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
