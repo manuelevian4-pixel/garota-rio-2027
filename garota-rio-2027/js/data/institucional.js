@@ -29,9 +29,9 @@ export const brindes = [
 export const organizadoras = [
   { nome: "Tatiana ", whatsapp: "98900000000", foto: "assets/img/org-1.jpg" },
   { nome: "Julia ", whatsapp: "", foto: "assets/img/org-2.jpg" },
-  { nome: "Katia ", whatsapp: "", foto: "assets/img/org-3.jpg" },
-  { nome: "Luziene", whatsapp: "", foto: "assets/img/org-4.jpg" },
-  { nome: "Maria", whatsapp: "", foto: "assets/img/org-5.jpg" },
+  { nome: "luziene ", whatsapp: "", foto: "assets/img/org-3.jpg" },
+  { nome: "maria", whatsapp: "", foto: "assets/img/org-4.jpg" },
+  { nome: "katia", whatsapp: "", foto: "assets/img/org-5.jpg" },
 ];
 
 /* Mensagem que já vem escrita quando a pessoa abre o WhatsApp */

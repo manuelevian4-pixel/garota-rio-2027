@@ -30,3 +30,10 @@
   .patro__item img { max-height: 86px; }
   .seta--p { width: 38px; height: 38px; }
 }
+/* Logos maiores */
+.patro__item { padding: 8px; }
+.patro__item img { max-height: 124px; border-radius: 10px; }
+@media (max-width: 760px) {
+  .patro__item { flex-basis: 85%; height: 120px; }
+  .patro__item img { max-height: 104px; }
+}
